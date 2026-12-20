@@ -4,6 +4,7 @@ interface Props {
 }
 const { modelPath = 'models/scene.glb' } = Astro.props;
 const assetBaseUrl = import.meta.env.BASE_URL;
+const docsHref = assetBaseUrl.endsWith('/') ? assetBaseUrl : `${assetBaseUrl}/`;
 ---
 
 <div class="lab-shell" data-asset-base={assetBaseUrl} data-model-path={modelPath}>
@@ -15,6 +16,9 @@ const assetBaseUrl = import.meta.env.BASE_URL;
     </div>
 
     <div class="lab-actions">
+      <a class="lab-btn lab-btn--link" href={docsHref}>
+        Docs
+      </a>
       <button type="button" class="lab-btn" data-action="sync-res">
         Resync DPR
       </button>
@@ -63,20 +67,29 @@ const assetBaseUrl = import.meta.env.BASE_URL;
 
 <style>
   /* Masque le header Starlight et le H1 uniquement quand le labo est présent */
-  :global(body:has(.lab-page-root) header.header),
+  :global(html.lab-chrome-hidden header),
+  :global(html.lab-chrome-hidden .header),
+  :global(html.lab-chrome-hidden h1#_top),
+  :global(body:has(.lab-page-root) header),
+  :global(body:has(.lab-page-root) .header),
   :global(body:has(.lab-page-root) h1#_top) {
-    display: none;
+    display: none !important;
   }
 
+  :global(html.lab-chrome-hidden .main-frame),
   :global(body:has(.lab-page-root) .main-frame) {
-    padding-top: 0;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
   }
 
+  :global(html.lab-chrome-hidden .content-panel),
+  :global(html.lab-chrome-hidden .sl-container),
   :global(body:has(.lab-page-root) .content-panel),
   :global(body:has(.lab-page-root) .sl-container) {
-    max-width: 100%;
-    padding-inline: 0.5rem;
-    margin-inline: 0;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-inline: 0.5rem !important;
+    margin-inline: 0 !important;
   }
 
   :global(.lab-page-root) {
@@ -181,6 +194,12 @@ const assetBaseUrl = import.meta.env.BASE_URL;
     background: rgba(30, 41, 59, 0.7);
     border: 1px solid var(--border-subtle);
     transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+  }
+
+  .lab-btn--link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
   }
 
   .lab-btn:hover {
@@ -323,6 +342,11 @@ const assetBaseUrl = import.meta.env.BASE_URL;
 <script>
   import { WebGL2Engine } from '../engines/webgl/WebGL2Engine';
   import { WebGPUEngine } from '../engines/webgpu/WebGPUEngine';
+
+  document.documentElement.classList.add('lab-chrome-hidden');
+  document.addEventListener('astro:before-swap', () => {
+    document.documentElement.classList.remove('lab-chrome-hidden');
+  });
 
   const shell = document.querySelector<HTMLElement>('.lab-shell');
   if (shell) {
