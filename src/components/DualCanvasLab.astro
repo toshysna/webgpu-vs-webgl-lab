@@ -6,48 +6,307 @@ const { modelPath = 'models/scene.glb' } = Astro.props;
 const assetBaseUrl = import.meta.env.BASE_URL;
 ---
 
-<div class="lab-grid" data-asset-base={assetBaseUrl} data-model-path={modelPath}>
-  <section class="panel">
-    <header>
-      <strong>WebGL2</strong>
-      <span data-status="webgl2">Initialisation…</span>
-    </header>
-    <canvas data-canvas="webgl2"></canvas>
-  </section>
+<div class="lab-shell" data-asset-base={assetBaseUrl} data-model-path={modelPath}>
+  <div class="lab-toolbar">
+    <div class="lab-brand">
+      <span class="lab-dot"></span>
+      <span class="lab-title">GPU BENCHMARK LAB</span>
+      <span class="lab-badge">DUAL-CONTEXT</span>
+    </div>
 
-  <section class="panel">
-    <header>
-      <strong>WebGPU</strong>
-      <span data-status="webgpu">Initialisation…</span>
-    </header>
-    <canvas data-canvas="webgpu"></canvas>
-  </section>
+    <div class="lab-actions">
+      <button type="button" class="lab-btn" data-action="sync-res">
+        Resync DPR
+      </button>
+      <button type="button" class="lab-btn lab-btn--primary" data-action="fullscreen">
+        Plein écran
+      </button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <section class="panel panel--gl">
+      <header class="panel-head">
+        <div class="panel-identity">
+          <span class="chip chip--gl">GL2</span>
+          <strong>WebGL2</strong>
+        </div>
+        <div class="panel-telemetry">
+          <span class="metric" data-fps="webgl2">-- FPS</span>
+          <span class="status" data-status="webgl2">Init</span>
+        </div>
+      </header>
+      <div class="canvas-wrap">
+        <canvas data-canvas="webgl2"></canvas>
+        <div class="corner-tag">OpenGL ES 3.0</div>
+      </div>
+    </section>
+
+    <section class="panel panel--gpu">
+      <header class="panel-head">
+        <div class="panel-identity">
+          <span class="chip chip--gpu">WGPU</span>
+          <strong>WebGPU</strong>
+        </div>
+        <div class="panel-telemetry">
+          <span class="metric" data-fps="webgpu">-- FPS</span>
+          <span class="status" data-status="webgpu">Init</span>
+        </div>
+      </header>
+      <div class="canvas-wrap">
+        <canvas data-canvas="webgpu"></canvas>
+        <div class="corner-tag">Dawn / Tint</div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <style>
+  :global(.lab-stage) {
+    width: calc(100vw - var(--sl-sidebar-width, 0px) - 2rem);
+    max-width: none;
+    margin-inline: calc(50% - 50%);
+    padding-inline: 0.5rem;
+  }
+
+  @media (max-width: 50rem) {
+    :global(.lab-stage) {
+      width: 100vw;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  .lab-shell {
+    --bg-void: #060911;
+    --bg-panel: #0c1220;
+    --bg-elevated: rgba(17, 25, 43, 0.78);
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.32);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent-gl: #22d3ee;
+    --accent-gpu: #f59e0b;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
+      radial-gradient(900px 420px at 85% -10%, rgba(245, 158, 11, 0.12), transparent 60%),
+      var(--bg-void);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .lab-shell:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    padding: 0.9rem;
+  }
+
+  .lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .lab-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .lab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #34d399;
+    box-shadow: 0 0 12px #34d399;
+  }
+
+  .lab-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .lab-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    color: var(--text-muted);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .lab-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .lab-btn {
+    cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    color: var(--text-main);
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+  }
+
+  .lab-btn:hover {
+    border-color: var(--border-strong);
+    background: rgba(51, 65, 85, 0.75);
+    transform: translateY(-1px);
+  }
+
+  .lab-btn--primary {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(245, 158, 11, 0.2));
+    border-color: rgba(226, 232, 240, 0.28);
+  }
+
   .lab-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    height: clamp(500px, 78dvh, 960px);
   }
+
+  .lab-shell:fullscreen .lab-grid {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  @media (max-width: 960px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+  }
+
   .panel {
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    overflow: hidden;
-    background: var(--sl-color-black);
-  }
-  header {
     display: flex;
-    justify-content: space-between;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.875rem;
-    border-bottom: 1px solid var(--sl-color-gray-5);
+    flex-direction: column;
+    min-height: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 160ms ease;
   }
+
+  .panel--gl:hover {
+    border-color: rgba(34, 211, 238, 0.45);
+  }
+
+  .panel--gpu:hover {
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.9rem;
+    background: rgba(15, 23, 42, 0.85);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .panel-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+  }
+
+  .chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.16rem 0.45rem;
+    border-radius: 6px;
+  }
+
+  .chip--gl {
+    color: var(--accent-gl);
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+  }
+
+  .chip--gpu {
+    color: var(--accent-gpu);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .panel-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.75rem;
+  }
+
+  .metric {
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 320px;
+    background: #04070d;
+  }
+
   canvas {
     display: block;
     width: 100%;
-    height: 320px;
+    height: 100%;
+  }
+
+  .corner-tag {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+    color: rgba(226, 232, 240, 0.72);
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(6, 9, 17, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(148, 163, 184, 0.18);
   }
 </style>
 
@@ -55,13 +314,17 @@ const assetBaseUrl = import.meta.env.BASE_URL;
   import { WebGL2Engine } from '../engines/webgl/WebGL2Engine';
   import { WebGPUEngine } from '../engines/webgpu/WebGPUEngine';
 
-  const root = document.querySelector<HTMLElement>('.lab-grid');
-  if (root) {
-    const assetBase = root.dataset.assetBase ?? '/';
-    const glCanvas = root.querySelector<HTMLCanvasElement>('[data-canvas="webgl2"]');
-    const gpuCanvas = root.querySelector<HTMLCanvasElement>('[data-canvas="webgpu"]');
-    const glStatus = root.querySelector<HTMLElement>('[data-status="webgl2"]');
-    const gpuStatus = root.querySelector<HTMLElement>('[data-status="webgpu"]');
+  const shell = document.querySelector<HTMLElement>('.lab-shell');
+  if (shell) {
+    const assetBase = shell.dataset.assetBase ?? '/';
+    const glCanvas = shell.querySelector<HTMLCanvasElement>('[data-canvas="webgl2"]');
+    const gpuCanvas = shell.querySelector<HTMLCanvasElement>('[data-canvas="webgpu"]');
+    const glStatus = shell.querySelector<HTMLElement>('[data-status="webgl2"]');
+    const gpuStatus = shell.querySelector<HTMLElement>('[data-status="webgpu"]');
+    const glFps = shell.querySelector<HTMLElement>('[data-fps="webgl2"]');
+    const gpuFps = shell.querySelector<HTMLElement>('[data-fps="webgpu"]');
+    const fsBtn = shell.querySelector<HTMLButtonElement>('[data-action="fullscreen"]');
+    const syncBtn = shell.querySelector<HTMLButtonElement>('[data-action="sync-res"]');
 
     const glEngine = new WebGL2Engine();
     const gpuEngine = new WebGPUEngine();
@@ -78,6 +341,19 @@ const assetBaseUrl = import.meta.env.BASE_URL;
         gpuEngine.resize(gpuCanvas.clientWidth, gpuCanvas.clientHeight, dpr);
       }
     };
+
+    fsBtn?.addEventListener('click', async () => {
+      if (!document.fullscreenElement) {
+        await shell.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+      requestAnimationFrame(syncSizes);
+    });
+
+    syncBtn?.addEventListener('click', () => {
+      syncSizes();
+    });
 
     (async () => {
       if (glCanvas) {
@@ -101,13 +377,33 @@ const assetBaseUrl = import.meta.env.BASE_URL;
       }
 
       syncSizes();
+      requestAnimationFrame(syncSizes);
+
       const ro = new ResizeObserver(syncSizes);
       if (glCanvas) ro.observe(glCanvas);
       if (gpuCanvas) ro.observe(gpuCanvas);
 
+      let lastTime = performance.now();
+      let frames = 0;
+      let accum = 0;
+
       const tick = (now: number) => {
+        const dt = now - lastTime;
+        lastTime = now;
+        frames += 1;
+        accum += dt;
+
         if (glReady) glEngine.render(now);
         if (gpuReady) gpuEngine.render(now);
+
+        if (accum >= 400) {
+          const fps = Math.round((frames * 1000) / accum);
+          if (glReady && glFps) glFps.textContent = `${fps} FPS`;
+          if (gpuReady && gpuFps) gpuFps.textContent = `${fps} FPS`;
+          frames = 0;
+          accum = 0;
+        }
+
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
