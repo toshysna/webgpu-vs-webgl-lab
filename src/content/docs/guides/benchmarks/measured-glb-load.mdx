@@ -39,7 +39,7 @@ In WebGL2, this stage is slightly faster because WebGL2 creates only a single VA
 
 ## 3. Total Load Time
 
-Total load time is the sum of both phases—the user-facing delay between selecting a file and seeing the 3D model rendered on screen.
+Total load time is the sum of both phases, the user-facing delay between selecting a file and seeing the 3D model rendered on screen.
 
 ### Implementation
 
@@ -53,5 +53,5 @@ console.log("Total load time:", totalTime.toFixed(2), "ms");
 ```
 
 :::tip[Benchmark Result]
-On the chessboard scene (49 primitives, 37.92 MB), WebGPU loads in **1614.60 ms** compared to **1734.50 ms** for WebGL2—a **119.90 ms** advantage for WebGPU. Despite WebGPU's verbosity, `copyExternalImageToTexture` operates asynchronously and offloads texture work to the GPU earlier, whereas WebGL2's `gl.texImage2D` and `gl.generateMipmap` block the main thread synchronously.
+On the chessboard scene (49 primitives, 37.92 MB), WebGPU loads in **1614.60 ms** compared to **1734.50 ms** for WebGL2, a **119.90 ms** advantage for WebGPU. Despite WebGPU's verbosity, `copyExternalImageToTexture` operates asynchronously and offloads texture work to the GPU earlier, whereas WebGL2's `gl.texImage2D` and `gl.generateMipmap` block the main thread synchronously.
 :::

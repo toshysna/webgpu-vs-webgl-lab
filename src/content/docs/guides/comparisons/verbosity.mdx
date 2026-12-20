@@ -5,7 +5,7 @@ description: Code verbosity comparison between WebGL2 and WebGPU across draw cal
 
 ## Comparative Verbosity: WebGL vs WebGPU
 
-WebGPU's verbosity is not a design flaw—it is the cost of direct GPU access. Every extra line of code corresponds to an explicit decision that WebGL previously made on your behalf, often sub-optimally. In exchange, WebGPU provides full control over GPU memory, scalable architecture, and capabilities impossible in WebGL.
+WebGPU's verbosity is not a design flaw, it is the cost of direct GPU access. Every extra line of code corresponds to an explicit decision that WebGL previously made on your behalf, often sub-optimally. In exchange, WebGPU provides full control over GPU memory, scalable architecture, and capabilities impossible in WebGL.
 
 ---
 
@@ -64,13 +64,13 @@ In WebGL2, `getUniformLocation` is called every frame and performs a string-base
 
 ## 3. Mipmap Generation
 
-**WebGL2** — automatic, single call
+**WebGL2** - automatic, single call
 
 ```javascript
 gl.generateMipmap(gl.TEXTURE_2D);
 ```
 
-**WebGPU** — manual, full blit chain
+**WebGPU** - manual, full blit chain
 
 ```javascript
 const mipLevelCount = Math.floor(Math.log2(Math.max(width, height))) + 1;
@@ -95,11 +95,11 @@ for (let i = 1; i < mipLevelCount; i++) {
 }
 ```
 
-WebGL2 delegates mipmap generation to the driver with zero control over the filtering algorithm. WebGPU implements it explicitly through sequential render passes—requiring more boilerplate, but allowing custom filtering kernels, parallel generation, and non-standard texture formats.
+WebGL2 delegates mipmap generation to the driver with zero control over the filtering algorithm. WebGPU implements it explicitly through sequential render passes, requiring more boilerplate, but allowing custom filtering kernels, parallel generation, and non-standard texture formats.
 
 ## 4. Compute Shaders: WebGPU-Exclusive Capability
 
-**WebGL2** — structurally impossible
+**WebGL2** - structurally impossible
 
 ```javascript
 // Particle simulation: forced onto the CPU
@@ -112,7 +112,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
 gl.bufferSubData(gl.ARRAY_BUFFER, 0, particleData); // bottleneck
 ```
 
-**WebGPU** — 100% GPU-resident
+**WebGPU** - 100% GPU-resident
 
 ```wgsl
 @compute @workgroup_size(64)

@@ -7,15 +7,15 @@ description: Side-by-side WebGL2 and WebGPU benchmarks on a lightweight chessboa
 
 **Test asset:** Chessboard GLB (49 primitives, ~37.92 MB VRAM)  
 **Hardware:** Nvidia GeForce RTX 5060 Ti  
-**Browser:** Chrome (WebGPU) / Chrome (WebGL2)[cite: 2]
+**Browser:** Chrome (WebGPU) / Chrome (WebGL2)
 
 ![WebGPU](../../../../assets/docs/raw-performance/Capture_dcran_2026-06-03_092749.png)
 
-WebGPU[cite: 2]
+WebGPU
 
 ![WebGL](../../../../assets/docs/raw-performance/Capture_dcran_2026-06-03_092818.png)
 
-WebGL[cite: 2]
+WebGL
 
 | Metric | WebGPU | WebGL2 | Delta |
 | --- | --- | --- | --- |
@@ -24,15 +24,15 @@ WebGL[cite: 2]
 | Draw calls | 49 | 49 | = |
 | Triangles/s | 89,973,343 | 90,008,196 | ~0 |
 | CPU cost | 0.20 ms | 0.20 ms | = |
-| VRAM | 37.92 MB | 37.92 MB | = |[cite: 2]
+| VRAM | 37.92 MB | 37.92 MB | = |
 
 ## Interpretation
 
-On a light scene with 49 draw calls, WebGL2 and WebGPU deliver virtually identical numbers. Both are vsync-capped at 60 FPS, so neither API is under real pressure[cite: 2].
+On a light scene with 49 draw calls, WebGL2 and WebGPU deliver virtually identical numbers. Both are vsync-capped at 60 FPS, so neither API is under real pressure.
 
-That is an expected, scientifically honest outcome: gaps between WebGL and WebGPU do not show up on lightweight scenes. They emerge once scenes reach hundreds of draw calls, heavy assets (millions of triangles), or WebGPU-exclusive features like compute shaders[cite: 2].
+That is an expected, scientifically honest outcome: gaps between WebGL and WebGPU do not show up on lightweight scenes. They emerge once scenes reach hundreds of draw calls, heavy assets (millions of triangles), or WebGPU-exclusive features like compute shaders.
 
-The next step is testing a heavier asset—Khronos's FlightHelmet or Sponza are good candidates[cite: 2].
+The next step is testing a heavier asset, as Khronos's FlightHelmet or Sponza are good candidates.
 
 ![image.png](../../../../assets/docs/raw-performance/image.png)
 
@@ -42,11 +42,11 @@ The pawn heads are semi-transparent spheres with reflective crystal-ball-like pr
 
 - **Transmission** (partial transparency): `KHR_materials_transmission` in glTF
 - **Reflections**: IBL or environment map
-- **Refraction**: `KHR_materials_volume`[cite: 2]
+- **Refraction**: `KHR_materials_volume`
 
-Neither the WebGPU nor the WebGL viewer supports those glTF extensions yet. The color difference (red in WebGL, white in WebGPU) does not prove API superiority; it comes from **material interpretation differences** between the two minimalist PBR shaders[cite: 2].
+Neither the WebGPU nor the WebGL viewer supports those glTF extensions yet. The color difference (red in WebGL, white in WebGPU) does not prove API superiority; it comes from **material interpretation differences** between the two minimalist PBR shaders.
 
-This highlights an important rule: **visual quality depends on the shader, not the API**. WebGL and WebGPU receive the same material data, while GLSL and WGSL implementations diverge slightly[cite: 2].
+This highlights an important rule: **visual quality depends on the shader, not the API**. WebGL and WebGPU receive the same material data, while GLSL and WGSL implementations diverge slightly.
 
 ---
 
@@ -54,7 +54,7 @@ This highlights an important rule: **visual quality depends on the shader, not t
 
 **Test asset:** Confidential professional scan (1 primitive, 154.44 MB VRAM)  
 **Hardware:** Nvidia GeForce RTX 5060 Ti  
-**Browser:** Chrome (WebGPU) / Chrome (WebGL2)[cite: 2]
+**Browser:** Chrome (WebGPU) / Chrome (WebGL2)
 
 | Metric | WebGPU | WebGL2 | Delta |
 | --- | --- | --- | --- |
@@ -63,17 +63,17 @@ This highlights an important rule: **visual quality depends on the shader, not t
 | Draw calls | 1 | 1 | = |
 | Triangles/s | ~90,000,000 | ~90,000,000 | ~0 |
 | CPU cost | 0.10 ms | 0.10 ms | = |
-| VRAM | 154.44 MB | 154.44 MB | = |[cite: 2]
+| VRAM | 154.44 MB | 154.44 MB | = |
 
 ![image.png](../../../../assets/docs/raw-performance/image-1.png)
 
 ### Interpretation
 
-On a dense 154 MB scan with a single draw call, WebGL2 and WebGPU again tie at the 60 FPS vsync cap. CPU cost drops below the chessboard run (0.10 ms vs 0.20 ms) because one draw call incurs far less driver overhead than 49[cite: 2].
+On a dense 154 MB scan with a single draw call, WebGL2 and WebGPU again tie at the 60 FPS vsync cap. CPU cost drops below the chessboard run (0.10 ms vs. 0.20 ms) because one draw call incurs far less driver overhead than 49.
 
-This confirms that raw triangle density alone does not separate WebGL and WebGPU. Here, the GPU itself is the bottleneck under heavy geometry, and both APIs hit it together[cite: 2].
+This confirms that raw triangle density alone does not separate WebGL and WebGPU. Here, the GPU itself is the bottleneck under heavy geometry, and both APIs hit it together.
 
-CPU cost also tracks draw-call count rather than VRAM footprint—matching theory, since per-draw-call driver overhead dominates CPU time[cite: 2].
+CPU cost also tracks draw-call count rather than VRAM footprint, matching theory since per-draw-call driver overhead dominates CPU time.
 
 ### Combined Summary
 
@@ -81,6 +81,6 @@ CPU cost also tracks draw-call count rather than VRAM footprint—matching theor
 | --- | --- | --- | --- | --- |
 | Chessboard | 49 | 37.92 MB | 0.20 ms | Vsync-bound, GPU lightly loaded |
 | Artec Leo scan | 1 | 154.44 MB | 0.10 ms | GPU-bound, CPU overhead low |
-| WebGPU particles | 1 compute | GPU only | ~0 ms | Not possible in pure WebGL |[cite: 16]
+| WebGPU particles | 1 compute | GPU only | ~0 ms | Not possible in pure WebGL |
 
-In this study, the real difference between WebGL and WebGPU on standard rendering scenes is not FPS. It shows up in code architecture (verbosity, memory control, mipmap generation) and WebGPU-exclusive features—especially compute shaders for particle simulation, where the gap becomes structural rather than measurable in milliseconds[cite: 16].
+In this study, the real difference between WebGL and WebGPU on standard rendering scenes is not FPS. It shows up in code architecture (verbosity, memory control, mipmap generation) and WebGPU-exclusive features, especially compute shaders for particle simulation, where the gap becomes structural rather than measurable in milliseconds.

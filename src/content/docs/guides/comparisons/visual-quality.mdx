@@ -7,7 +7,7 @@ description: Visual fidelity alignment between WebGL2, WebGPU, and Voyager, and 
 
 This page documents visual comparison tests between the two viewers and the honest conclusions drawn from them.
 
-The initial goal was to compare PBR rendering quality between WebGL2 and WebGPU on identical assets—examining saturation, contrast, and material fidelity. To achieve a fair baseline, I aligned the PBR shaders between WGSL and GLSL, matched tone mapping, standardized color-pipeline handling, and configured multi-light setups.
+The initial goal was to compare PBR rendering quality between WebGL2 and WebGPU on identical assets, examining saturation, contrast, and material fidelity. To achieve a fair baseline, I aligned the PBR shaders between WGSL and GLSL, matched tone mapping, standardized color-pipeline handling, and configured multi-light setups.
 
 ![WEBGPU](../../../../assets/docs/visual-quality/Capture_dcran_2026-06-10_105609.png)
 
@@ -21,10 +21,10 @@ Voyager
 
 WebGL
 
-Several divergences were identified and corrected during testing. WebGL2 initially showed higher saturation than WebGPU on the same assets due to implicit color-pipeline handling by the driver. Switching tone mapping from Reinhard to ACES brought the two renders much closer visually, though it introduced slight oversaturation on bright surfaces such as the statue's marble. Ambient and directional light intensities were tuned in both shaders to converge toward a consistent look. Minor differences remain on certain assets due to metallic-roughness channel packing—specifically the ambient occlusion (AO) channel, which varies across glTF exporters.
+Several divergences were identified and corrected during testing. WebGL2 initially showed higher saturation than WebGPU on the same assets due to implicit color-pipeline handling by the driver. Switching tone mapping from Reinhard to ACES brought the two renders much closer visually, though it introduced slight oversaturation on bright surfaces such as the statue's marble. Ambient and directional light intensities were tuned in both shaders to converge toward a consistent look. Minor differences remain on certain assets due to metallic-roughness channel packing, specifically the ambient occlusion (AO) channel, which varies across glTF exporters.
 
-The most important takeaway from these tests is that **visual quality cannot be attributed to the graphics API itself**. Voyager—which runs on WebGL—produces noticeably higher visual fidelity than my WebGPU viewer on the exact same assets. That gap does not mean WebGL is superior to WebGPU; it reflects the fact that Voyager is a mature production engine backed by years of development, full IBL, heritage-tuned shaders, and sophisticated material handling. My WebGPU viewer is a minimalist research engine built to isolate raw performance, not to compete visually with a production viewer.
+The most important takeaway from these tests is that **visual quality cannot be attributed to the graphics API itself**. Voyager, which runs on WebGL, produces noticeably higher visual fidelity than my WebGPU viewer on the exact same assets. That gap does not mean WebGL is superior to WebGPU; it reflects the fact that Voyager is a mature production engine backed by years of development, full IBL, heritage-tuned shaders, and sophisticated material handling. My WebGPU viewer is a minimalist research engine built to isolate raw performance, not to compete visually with a production viewer.
 
 :::tip[Scientific Takeaway]
-Given equivalent shader implementations, both APIs produce nearly identical visual output, with minor variations caused by color-pipeline management rather than intrinsic API capability. Objective evaluation of WebGL2 vs. WebGPU therefore relies on raw execution and GPU utilization metrics—FPS, frametime, CPU cost, driver overhead, and compute shaders—which expose structural differences independent of aesthetic choices or shader optimization.
+Given equivalent shader implementations, both APIs produce nearly identical visual output, with minor variations caused by color-pipeline management rather than intrinsic API capability. Objective evaluation of WebGL2 vs. WebGPU therefore relies on raw execution and GPU utilization metrics (FPS, frametime, CPU cost, driver overhead, and compute shaders), which expose structural differences independent of aesthetic choices or shader optimization.
 :::

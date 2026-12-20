@@ -6,14 +6,14 @@ description: Methodology, comparison criteria, and roadmap for benchmarking mini
 ```text
 GPU (hardware)
 ↑
-WebGL / WebGPU   (API — browser access to the GPU)
+WebGL / WebGPU   (API - browser access to the GPU)
 ↑
-Three.js / Babylon.js  (rendering engines — built on top of the API)
+Three.js / Babylon.js  (rendering engines - built on top of the API)
 ```
 
 ## Context
 
-WebGL is an abstraction over OpenGL dating back to 2011, hiding the GPU behind an interface that cannot take advantage of what modern graphics cards do best. WebGPU exposes modern GPU primitives directly—compute shaders, explicit pipelines, render bundles—and GPU Canvas is concrete proof of that shift: a tool released in 2026 that picks WebGPU as its primary backend while keeping WebGL strictly as a fallback.
+WebGL is an abstraction over OpenGL dating back to 2011, hiding the GPU behind an interface that cannot take advantage of what modern graphics cards do best. WebGPU exposes modern GPU primitives directly (compute shaders, explicit pipelines, render bundles), and GPU Canvas is concrete proof of that shift: a tool released in 2026 that picks WebGPU as its primary backend while keeping WebGL strictly as a fallback.
 
 To ensure a rigorous scientific comparison between **WebGL** and **WebGPU**, we need to build **two minimalist, symmetrical rendering engines** rather than relying on an existing viewer such as Voyager.
 
@@ -49,7 +49,7 @@ WebGPU gives full control over the pipeline: modern PBR, compute shaders, multip
 :::
 
 :::note[4. Browser Architecture & Deployment]
-TORE runs through a web interface with no client-side installation. WebGPU fits that architecture natively, with direct access to modern GPU capabilities in Chrome since 2023. WebGL, supported since 2011, still covers a broader installed base but exposes growing limitations. Rive's GPU Canvas, released in June 2026, chooses WebGPU as its primary backend and treats WebGL as a fallback. WebGL is no longer the reference standard—it is Plan B.
+TORE runs through a web interface with no client-side installation. WebGPU fits that architecture natively, with direct access to modern GPU capabilities in Chrome since 2023. WebGL, supported since 2011, still covers a broader installed base but exposes growing limitations. Rive's GPU Canvas, released in June 2026, chooses WebGPU as its primary backend and treats WebGL as a fallback. WebGL is no longer the reference standard, it is Plan B.
 
 - [Render Bundles Exclusive Feature](../features/render-bundles/)
 - [Verbosity Comparison](../comparisons/verbosity/)

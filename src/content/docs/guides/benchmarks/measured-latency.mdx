@@ -25,9 +25,9 @@ This timestamp isolates the CPU cost of updating camera coordinates. The MVP mat
 
 The measured delta remains pinned at `0 ms`, even when formatted in microseconds, for two reasons:
 
-1. **Sub-microsecond execution:** Updating camera coordinates is pure JavaScript arithmetic with zero GPU calls, completing in a few nanoseconds—well below timer resolution.
+1. **Sub-microsecond execution:** Updating camera coordinates is pure JavaScript arithmetic with zero GPU calls, completing in a few nanoseconds, well below timer resolution.
 2. **Browser timer clamping:** Chrome intentionally clamps `performance.now()` precision to **0.1 ms** as a Spectre side-channel mitigation, making sub-0.1 ms timings impossible from standard JavaScript.
 
 ### What We Measure Instead
 
-The meaningful metric for scene responsiveness is not the isolated camera math duration, but the **frametime of the frame immediately following input**—the total delay between mouse movement and the newly rendered image hitting the screen. This value is continuously tracked in the stats overlay via rolling average frametime. Across both test machines, frametime remains between **16 ms and 17 ms** on standard scenes, comfortably below TORE's 20 ms comfort threshold.
+The meaningful metric for scene responsiveness is not the isolated camera math duration, but the **frametime of the frame immediately following input**, the total delay between mouse movement and the newly rendered image hitting the screen. This value is continuously tracked in the stats overlay via rolling average frametime. Across both test machines, frametime remains between **16 ms and 17 ms** on standard scenes, comfortably below TORE's 20 ms comfort threshold.

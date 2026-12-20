@@ -17,21 +17,21 @@ Particle simulation is the ideal workload to expose this divide:
 The particle system is integrated directly into the WebGPU viewer with UI presets for **100,000**, **500,000**, and **1,000,000 particles**, rendered as an overlay in the same render pass alongside the loaded GLB model:
 
 - **`particle-compute.wgsl`**: Compute shader with 64 threads per workgroup; each thread updates one particle's gravity, position, and boundary bounces.
-- **`particle-render.wgsl`**: Renders particles as a `point-list`, color-mapped by velocity (blue for slow → orange for fast).
+- **`particle-render.wgsl`**: Renders particles as a `point-list`, color-mapped by velocity (blue for slow -> orange for fast).
 - **`particles.js`**: `ParticleSystem` module (`init()`, `spawn(count)`, `stop()`, `simulate(encoder)`, `render(pass)`). The particle buffer uses both `STORAGE` (compute) and `VERTEX` (render) usage flags, eliminating all CPU/GPU copies.
 - **`main.js`**: Dispatches the compute pass **before** the render pass within the same command encoder.
 
 :::tip[Architectural Key]
-`simulate()` dispatches the compute shader without touching the CPU—an execution model that is structurally impossible in WebGL2.
+`simulate()` dispatches the compute shader without touching the CPU, an execution model that is structurally impossible in WebGL2.
 :::
 
 ## WebGL2 CPU-Bound Equivalent
 
-To ensure an honest comparison, I implemented a symmetrical particle simulation in the WebGL2 viewer—running **entirely on the CPU**.
+To ensure an honest comparison, I implemented a symmetrical particle simulation in the WebGL2 viewer, running **entirely on the CPU**.
 
 Because WebGL2 lacks compute shaders, every particle is stored in a large interleaved JavaScript typed array (positions, velocities, lifetimes) on the main thread. Each frame, the CPU iterates through every particle to compute gravity, drag, boundary collisions, or $O(n^2)$ N-body attraction, then re-uploads the entire array to the GPU via `gl.bufferSubData()`.
 
-To keep the browser responsive, WebGL2 presets were capped at **1,000**, **5,000**, and **20,000 particles**. Beyond 20,000 particles, CPU saturation causes frametimes to spike and the UI becomes sluggish. Both viewers share identical UI controls and physics equations—only the preset particle counts differ to reflect each architecture's real-world ceiling.
+To keep the browser responsive, WebGL2 presets were capped at **1,000**, **5,000**, and **20,000 particles**. Beyond 20,000 particles, CPU saturation causes frametimes to spike and the UI becomes sluggish. Both viewers share identical UI controls and physics equations, only the preset particle counts differ to reflect each architecture's real-world ceiling.
 
 The WebGL2 implementation relies on three stages:
 

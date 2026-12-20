@@ -5,9 +5,9 @@ description: End-to-end GLB scene loading benchmarks and scalability projections
 
 ## GLB Scene Load Time
 
-In WebGL vs. WebGPU benchmarks, attention usually focuses on rendering throughput: FPS, frametime, and draw calls. Yet load time is equally critical in an immersive installation like TORE—a system that takes several seconds to display content breaks immersion before rendering even begins.
+In WebGL vs. WebGPU benchmarks, attention usually focuses on rendering throughput: FPS, frametime, and draw calls. Yet load time is equally critical in an immersive installation like TORE, where a system taking several seconds to display content breaks immersion before rendering even begins.
 
-To measure this phase, I instrumented both viewers with `performance.now()` markers across three loading stages: GLB parsing and texture decoding, GPU buffer uploads, and pipeline/bind-group creation. Results on the chessboard scene (49 primitives, 37.92 MB) show an unexpected lead: despite higher API verbosity, WebGPU loads the scene roughly **120 ms faster** than WebGL2—and on larger assets, that gap widens substantially.
+To measure this phase, I instrumented both viewers with `performance.now()` markers across three loading stages: GLB parsing and texture decoding, GPU buffer uploads, and pipeline/bind-group creation. Results on the chessboard scene (49 primitives, 37.92 MB) show an unexpected lead: despite higher API verbosity, WebGPU loads the scene roughly **120 ms faster** than WebGL2, and on larger assets, that gap widens substantially.
 
 ### WebGL vs WebGPU Load Time: Chessboard (49 Draw Calls)
 
@@ -33,7 +33,7 @@ WebGPU
 
 WebGPU loads the chessboard approximately 120 ms faster than WebGL2. The advantage comes entirely from GLB parsing and texture decoding rather than GPU buffer upload. Although counter-intuitive given WebGPU's verbosity, the reason is architectural: in WebGL2, `gl.texImage2D` and `gl.generateMipmap` are synchronous calls that block the main thread. In WebGPU, `copyExternalImageToTexture` is asynchronous and offloads work to the GPU earlier.
 
-GPU upload itself is slightly slower in WebGPU (28.40 ms vs. 17.60 ms) because WebGPU allocates more explicit GPU objects per mesh—a vertex/index buffer, a bind group, and a uniform buffer—whereas WebGL2 only creates a VAO.
+GPU upload itself is slightly slower in WebGPU (28.40 ms vs. 17.60 ms) because WebGPU allocates more explicit GPU objects per mesh (a vertex/index buffer, a bind group, and a uniform buffer), whereas WebGL2 only creates a VAO.
 
 ### Linear Projection: Load Time Scalability
 

@@ -5,14 +5,14 @@ description: Benchmarking GPU compute shaders (WebGPU) vs CPU simulation (WebGL2
 
 ## Introduction
 
-After building both particle systems—one running 100% on the GPU via WebGPU compute shaders, and the other running 100% on the CPU in WebGL2—I ran a series of systematic benchmarks under varying workloads. The goal is to document real, measured gaps across CPU cost, average frametime, frame stability, and observed FPS.
+After building both particle systems, one running 100% on the GPU via WebGPU compute shaders, and the other running 100% on the CPU in WebGL2, I ran a series of systematic benchmarks under varying workloads. The goal is to document real, measured gaps across CPU cost, average frametime, frame stability, and observed FPS.
 
 To keep comparisons fair, I selected three particle counts tailored to each API's practical range:
 
 - **100k, 500k, and 1M particles** for WebGPU, leveraging parallel compute shaders.
 - **1k, 5k, and 20k particles** for WebGL2, constrained by single-threaded CPU updates and per-frame buffer uploads.
 
-Each tier was tested across two physics modes—**Explosion** ($O(n)$ linear complexity) and **N-body** ($O(n^2)$ pairwise interaction)—comparing equivalent workload tiers side by side (100k GPU vs. 1k CPU, 500k vs. 5k, and 1M vs. 20k).
+Each tier was tested across two physics modes, **Explosion** ($O(n)$ linear complexity) and **N-body** ($O(n^2)$ pairwise interaction), comparing equivalent workload tiers side by side (100k GPU vs. 1k CPU, 500k vs. 5k, and 1M vs. 20k).
 
 ---
 
@@ -34,7 +34,7 @@ Under *Explosion* physics, both APIs behave almost identically: CPU cost remains
 | 500k ↔ 5k | 0.40 ms | 92.60 ms | 297.79 ms | 93.14 ms | 1 | 10.1 |
 | 1M ↔ 20k | N/A | 1510.30 ms | N/A | 1543.65 ms | N/A | 0.7 |
 
-The picture changes dramatically under *N-body* physics, where every particle interacts with every other particle ($O(n^2)$). WebGPU keeps CPU cost virtually flat at **0.40 ms** even as particle count scales fivefold: the CPU simply dispatches the compute shader and lets the GPU handle the math. Frametime increases only when the GPU itself saturates—never because the CPU bottlenecks.
+The picture changes dramatically under *N-body* physics, where every particle interacts with every other particle ($O(n^2)$). WebGPU keeps CPU cost virtually flat at **0.40 ms** even as particle count scales fivefold: the CPU simply dispatches the compute shader and lets the GPU handle the math. Frametime increases only when the GPU itself saturates, never because the CPU bottlenecks.
 
 Conversely, WebGL2 hits its structural wall immediately. At 1,000 particles, CPU cost already climbs to 4.90 ms. At 5,000 particles, the CPU saturates at 92.60 ms (10.1 FPS). At 20,000 particles, WebGL2 collapses completely: **1,510.30 ms** of CPU computation per frame, a frametime exceeding 1.5 seconds, and **0.7 FPS**. The GPU is idle most of that time, waiting for the CPU to finish its $O(n^2)$ loop and re-upload vertex data.
 
@@ -43,5 +43,5 @@ Conversely, WebGL2 hits its structural wall immediately. At 1,000 particles, CPU
 ## Conclusion
 
 :::tip[Takeaway]
-WebGPU is not merely a cleaner API—it unlocks massively parallel GPU compute workloads where WebGL2 remains trapped in a CPU-bound execution model. On simple scenes, both APIs appear equal; under heavy simulation workloads, WebGPU scales on the GPU while WebGL2 stalls on the CPU.
+WebGPU is not merely a cleaner API, it unlocks massively parallel GPU compute workloads where WebGL2 remains trapped in a CPU-bound execution model. On simple scenes, both APIs appear equal; under heavy simulation workloads, WebGPU scales on the GPU while WebGL2 stalls on the CPU.
 :::

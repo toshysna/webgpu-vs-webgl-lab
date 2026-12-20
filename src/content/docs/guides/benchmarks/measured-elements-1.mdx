@@ -176,7 +176,7 @@ In WebGPU, compilation time is real and measurable (~60 ms across Solid, Wirefra
 
 ![Render bundle metric](../../../../assets/docs/measured-elements/Capture_dcran_2026-06-08_104817.png)
 
-Number of driver calls saved per frame by pre-recording GPU commands—a WebGPU-exclusive feature with no WebGL2 equivalent.
+Number of driver calls saved per frame by pre-recording GPU commands, a WebGPU-exclusive feature with no WebGL2 equivalent.
 
 ```javascript
 // Recorded once at load time
@@ -197,5 +197,5 @@ pass.executeBundles([bundle]); // replaces N draw calls with 1 command
 ```
 
 :::tip[Measured Impact]
-At 384 draw calls, CPU cost drops by 26% (2.30 ms → 1.70 ms). At 2,304 draw calls, savings reach 45% (17.20 ms → 9.20 ms) and frame rate recovers from 46 to 58 FPS. In WebGL2, this per-draw-call driver overhead is irreducible.
+At 384 draw calls, CPU cost drops by 26% (2.30 ms -> 1.70 ms). At 2,304 draw calls, savings reach 45% (17.20 ms -> 9.20 ms) and frame rate recovers from 46 to 58 FPS. In WebGL2, this per-draw-call driver overhead is irreducible.
 :::

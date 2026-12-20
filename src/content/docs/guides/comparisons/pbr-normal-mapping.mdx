@@ -5,7 +5,7 @@ description: WGSL vs GLSL syntax, resource bindings, color pipeline management, 
 
 ## Introduction
 
-Both viewers implement the same Cook-Torrance physically based rendering (PBR) lighting model, using identical `D_GGX`, `G_Smith`, and `F_Schlick` functions, Reinhard tone mapping, and gamma correction. The underlying math is identical between WGSL and GLSL—observed differences are strictly syntactic, architectural, or tied to how each API manages the color pipeline.
+Both viewers implement the same Cook-Torrance physically based rendering (PBR) lighting model, using identical `D_GGX`, `G_Smith`, and `F_Schlick` functions, Reinhard tone mapping, and gamma correction. The underlying math is identical between WGSL and GLSL, so observed differences are strictly syntactic, architectural, or tied to how each API manages the color pipeline.
 
 ## WGSL vs GLSL Syntactic Differences
 
@@ -25,14 +25,14 @@ uniform sampler2D u_mrTex;
 
 ## Normal Mapping
 
-The `perturbNormal` function is identical across both shaders. It constructs an approximated tangent frame from the geometric normal—without relying on glTF tangents—and perturbs the normal using values sampled from the normal map. Visual results are consistent across both viewers on all tested assets.
+The `perturbNormal` function is identical across both shaders. It constructs an approximated tangent frame from the geometric normal, without relying on glTF tangents, and perturbs the normal using values sampled from the normal map. Visual results are consistent across both viewers on all tested assets.
 
 ## Observed Visual Divergence
 
 Two visual differences appeared when comparing both viewers on the exact same assets:
 
 1. **Color saturation:** WebGL2 renders textures with higher saturation than WebGPU on identical assets. This stems from final color-pipeline handling: WebGPU explicitly configures the surface format via `navigator.gpu.getPreferredCanvasFormat()` and `alphaMode: "premultiplied"`, giving a fully controlled color pipeline. WebGL2 delegates part of this management to the driver and browser, which can introduce implicit gamma adjustments depending on the platform and yield higher-contrast colors.
-2. **Metallic materials:** The chessboard pawn heads appear white in WebGPU and red in WebGL2 from the same GLB file. This divergence does not come from the shader itself, but from channel mapping in the `mrTex` texture. Depending on the glTF exporter, the R, G, and B channels of the metallic-roughness texture may be packed differently. Both shaders read the same channels, so non-standard channel ordering causes divergent metallic and roughness values—and markedly different visual output.
+2. **Metallic materials:** The chessboard pawn heads appear white in WebGPU and red in WebGL2 from the same GLB file. This divergence does not come from the shader itself, but from channel mapping in the `mrTex` texture. Depending on the glTF exporter, the R, G, and B channels of the metallic-roughness texture may be packed differently. Both shaders read the same channels, so non-standard channel ordering causes divergent metallic and roughness values, resulting in markedly different visual output.
 
 ## What WebGPU Unlocks Beyond WebGL2
 

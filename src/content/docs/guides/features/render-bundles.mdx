@@ -5,7 +5,7 @@ description: Pre-recording GPU draw commands with GPURenderBundleEncoder to elim
 
 ## Introduction
 
-Render bundles are a WebGPU-exclusive feature with no structural equivalent in WebGL2. They allow an application to pre-record an entire sequence of GPU commands once at load time and replay it every frame through a single `executeBundles()` call—without revalidating each draw call against the driver. In WebGL2, every draw call must pass through the driver on every frame regardless of scene staticness.
+Render bundles are a WebGPU-exclusive feature with no structural equivalent in WebGL2. They allow an application to pre-record an entire sequence of GPU commands once at load time and replay it every frame through a single `executeBundles()` call, without revalidating each draw call against the driver. In WebGL2, every draw call must pass through the driver on every frame regardless of scene staticness.
 
 ## Implementation
 
@@ -34,14 +34,14 @@ function buildRenderBundle(modeKey) {
 On every frame, a single command replaces the entire draw loop:
 
 ```javascript
-// Without render bundle — 1 driver call per draw call
+// Without render bundle - 1 driver call per draw call
 for (const m of window.gpuMeshes) {
     pass.setPipeline(pipelines[modeKey]);
     pass.setBindGroup(0, m.bindGroups[modeKey]);
     pass.drawIndexed(m.indexCount);
 }
 
-// With render bundle — 1 single command for the whole scene
+// With render bundle - 1 single command for the whole scene
 pass.executeBundles([renderBundle]);
 ```
 
@@ -69,22 +69,22 @@ With render bundle
 | CPU cost (384 instances) | 2.30 ms | 1.70 ms | -0.60 ms / 26% |
 | CPU draw calls (2,304 instances) | 2,304 | 1 | 2,303 driver calls saved |
 | CPU cost (2,304 instances) | 17.20 ms | 9.20 ms | -8.00 ms / 45% |
-| FPS (2,304 instances) | 46–47 | 58–59 | Near-full recovery to vsync |
+| FPS (2,304 instances) | 46-47 | 58-59 | Near-full recovery to vsync |
 | Average frametime (2,304 instances) | 22.41 ms | 19.20 ms | Stuttering vs. smooth |
 
 ## Interpretation
 
 CPU cost savings scale consistently with scene density: **26%** at 384 instances and **45%** at 2,304 instances. This confirms that per-draw-call overhead is constant and that render bundles eliminate it proportionally to the number of saved driver calls.
 
-The clearest impact appears on the 2,304-instance scene. Without render bundles, the CPU spends 17.20 ms per frame solely issuing GPU commands, pushing frametime to 22.41 ms and dropping frame rate to 46–47 FPS. That causes visible judder below the 60 Hz threshold and risks cybersickness in an immersive setup like TORE. With render bundles enabled, CPU cost drops to 9.20 ms, frametime falls to 19.20 ms, and frame rate recovers to 58–59 FPS—nearly restoring full vsync smoothness.
+The clearest impact appears on the 2,304-instance scene. Without render bundles, the CPU spends 17.20 ms per frame solely issuing GPU commands, pushing frametime to 22.41 ms and dropping frame rate to 46-47 FPS. That causes visible judder below the 60 Hz threshold and risks cybersickness in an immersive setup like TORE. With render bundles enabled, CPU cost drops to 9.20 ms, frametime falls to 19.20 ms, and frame rate recovers to 58-59 FPS, nearly restoring full vsync smoothness.
 
 This highlights WebGL2's structural ceiling: lacking an equivalent to render bundles, WebGL2 cannot cross this optimization threshold. On dense scenes, WebGL2's CPU will always spend the same time revalidating every draw call frame after frame, regardless of GPU power.
 
 | API | Render Bundles Available | CPU Draw Calls (2,304 Instances) | FPS |
 | --- | --- | --- | --- |
-| WebGPU without bundle | Not used | 2,304 | 46–47 |
-| WebGPU with bundle | Yes | 1 | 58–59 |
-| WebGL2 | Structurally impossible | 2,304 (irreducible) | 46–47 max |
+| WebGPU without bundle | Not used | 2,304 | 46-47 |
+| WebGPU with bundle | Yes | 1 | 58-59 |
+| WebGL2 | Structurally impossible | 2,304 (irreducible) | 46-47 max |
 
 ## Screenshots
 
