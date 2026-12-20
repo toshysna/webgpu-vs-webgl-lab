@@ -5,34 +5,34 @@ description: Async vs synchronous shader compilation, measurability, and main-th
 
 ## Introduction
 
-In a rendering pipeline, shaders must be compiled from source (GLSL or WGSL) into native GPU code before the first frame is drawn. Compilation time matters in an immersive setup like TORE: blocking the main thread during shader compilation causes a visible freeze on load, breaking immersion before rendering even starts[cite: 15].
+In a rendering pipeline, shaders must be compiled from source (GLSL or WGSL) into native GPU code before the first frame is drawn. Compilation time matters in an immersive setup like TORE: blocking the main thread during shader compilation causes a visible freeze on load, breaking immersion before rendering even starts[cite: 11].
 
-I tried to instrument this metric in both viewers using `performance.now()` markers around compilation calls. The results point to a core difference between the two APIs—not in raw numbers, but in measurability itself[cite: 15].
+I tried to instrument this metric in both viewers using `performance.now()` markers around compilation calls. The results point to a core difference between the two APIs—not in raw numbers, but in measurability itself[cite: 11].
 
 ## WebGL vs WebGPU Shader Compilation
 
 **Hardware:** Nvidia GeForce RTX 5060 Ti  
-**Browser:** Chrome (WebGPU) / Chrome (WebGL2)[cite: 15]
+**Browser:** Chrome (WebGPU) / Chrome (WebGL2)[cite: 11]
 
 | Metric | WebGPU | WebGL2 |
 | --- | --- | --- |
 | Compilation API | `createRenderPipelineAsync()` | `gl.compileShader()` + `gl.linkProgram()` |
 | Reliable measurement | Yes | No |
 | Blocks main thread | No (asynchronous) | Yes (synchronous) |
-| Measured time (3 pipelines) | ~60 ms | ~0 ms (opaque) |[cite: 15]
+| Measured time (3 pipelines) | ~60 ms | ~0 ms (opaque) |[cite: 11]
 
-![image.png](../../assets/docs/shader-compilation/image.png)
+![image.png](../../../../assets/docs/shader-compilation/image.png)
 
-![image.png](../../assets/docs/shader-compilation/image-1.png)
+![image.png](../../../../assets/docs/shader-compilation/image%201.png)
 
 ## Interpretation
 
-In WebGPU, `createRenderPipelineAsync()` is explicitly asynchronous—compilation runs in the background without blocking the main thread, and real duration can be measured accurately with `performance.now()`. Across my three pipelines (Solid, Wireframe, PBR), total measured time is roughly 60 ms[cite: 15].
+In WebGPU, `createRenderPipelineAsync()` is explicitly asynchronous—compilation runs in the background without blocking the main thread, and real duration can be measured accurately with `performance.now()`. Across my three pipelines (Solid, Wireframe, PBR), total measured time is roughly 60 ms[cite: 11].
 
-In WebGL2, the situation is very different. `gl.compileShader()` and `gl.linkProgram()` appear synchronous, but browsers compile them **lazily**, deferring actual compilation until the first draw call at the driver's discretion. Wrapping those calls in `performance.now()` consistently returns 0 ms—not because compilation is instant, but because it has not happened yet. The real freeze hits on the first frame, opaquely and without instrumentation[cite: 15].
+In WebGL2, the situation is very different. `gl.compileShader()` and `gl.linkProgram()` appear synchronous, but browsers compile them **lazily**, deferring actual compilation until the first draw call at the driver's discretion. Wrapping those calls in `performance.now()` consistently returns 0 ms—not because compilation is instant, but because it has not happened yet. The real freeze hits on the first frame, opaquely and without instrumentation[cite: 11].
 
-That opacity is itself an architectural limitation of WebGL2: developers have no control over when compilation occurs, no reliable way to measure it, and no way to move it off the main thread. WebGPU addresses all three issues by design[cite: 15].
+That opacity is itself an architectural limitation of WebGL2: developers have no control over when compilation occurs, no reliable way to measure it, and no way to move it off the main thread. WebGPU addresses all three issues by design[cite: 11].
 
 :::tip[Takeaway]
-This measurability asymmetry reflects the philosophy of both APIs: WebGL2 abstracts and hides, while WebGPU exposes and controls. For an immersive installation like TORE—where every millisecond of freeze is noticeable—this architectural gap has direct consequences for user experience[cite: 15].
+This measurability asymmetry reflects the philosophy of both APIs: WebGL2 abstracts and hides, while WebGPU exposes and controls. For an immersive installation like TORE—where every millisecond of freeze is noticeable—this architectural gap has direct consequences for user experience[cite: 11].
 :::
