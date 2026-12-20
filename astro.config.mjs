@@ -7,6 +7,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'WebGL2 vs WebGPU Lab',
+      customCss: ['./src/styles/lab-chrome.css'],
     }),
   ],
 });
