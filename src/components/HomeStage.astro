@@ -5,115 +5,205 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 ---
-<script is:inline>
-  document.documentElement.classList.add('lab-fullbleed');
-</script>
 
-<div class="dir-page">
-  <header class="dir-hero">
-    <div class="dir-hero-inner">
-      <p class="dir-eyebrow">GPU Benchmark Directory · Astro &amp; Starlight</p>
-      <h1 class="dir-title">WebGL2 vs WebGPU Lab</h1>
-      <p class="dir-subtitle">
-        Side-by-side rendering hub, live frame-rate telemetry, and technical notes in one static build.
-      </p>
-      <div class="dir-actions">
-        <LabEntryLink label="Open Dual-Canvas Lab" />
-        <a class="dir-secondary" href={`${base}guides/getting-started/`}>Documentation</a>
+<div class="nm-shell">
+  <nav class="nm-nav" aria-label="Primary">
+    <div class="nm-container nm-nav-inner">
+      <a class="nm-brand" href={base}>
+        <span class="nm-brand-dot" aria-hidden="true"></span>
+        <span>WebGL2 vs WebGPU Lab</span>
+      </a>
+      <div class="nm-nav-links">
+        <LabEntryLink label="Dual-Canvas" className="nm-nav-cta" />
+        <a href={`${base}guides/getting-started/`}>Docs</a>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <main class="dir-main">
-    <div class="dir-section-head">
-      <h2>Available Modules</h2>
-      <span class="dir-count">3 entries</span>
+  <section class="nm-hero">
+    <div class="nm-container">
+      <p class="nm-kicker">GPU Benchmark Directory</p>
+      <h1>Compare WebGL2 and WebGPU side by side.</h1>
+      <p class="nm-lead">
+        Clean static hub for dual-context frame pacing, DPR sync tests, and engine notes.
+      </p>
+      <div class="nm-hero-actions">
+        <LabEntryLink label="Open Dual-Canvas Lab" />
+        <a class="nm-ghost" href={`${base}guides/getting-started/`}>Read documentation</a>
+      </div>
     </div>
+  </section>
 
-    <div class="dir-grid">
-      <article class="dir-card">
-        <div class="dir-card-top">
-          <span class="dir-pill">Lab</span>
-          <span class="dir-meta">Dual Context</span>
-        </div>
-        <h3>Dual-Canvas Comparison</h3>
-        <p>Run WebGL2 and WebGPU side by side with shared resize handling, DPR sync, and fullscreen mode.</p>
-        <div class="dir-card-foot">
-          <LabEntryLink label="Launch" className="dir-link-inline" />
-        </div>
-      </article>
+  <section class="nm-section">
+    <div class="nm-container">
+      <div class="nm-section-bar">
+        <h2>Modules</h2>
+        <span>3 entries</span>
+      </div>
 
-      <article class="dir-card">
-        <div class="dir-card-top">
-          <span class="dir-pill">API</span>
-          <span class="dir-meta">Baseline</span>
-        </div>
-        <h3>WebGL2 Engine</h3>
-        <p>Mature browser support and familiar state machine used as the reference baseline for frame pacing.</p>
-        <div class="dir-card-foot">
-          <a class="dir-text-link" href={`${base}reference/webgl2/`}>View notes →</a>
-        </div>
-      </article>
+      <div class="nm-grid">
+        <article class="nm-card">
+          <div class="nm-card-meta">
+            <span class="nm-badge">Lab</span>
+            <span>Dual Context</span>
+          </div>
+          <h3>Dual-Canvas Comparison</h3>
+          <p>Side-by-side WebGL2 and WebGPU canvases with live FPS readout, DPR resync, and fullscreen.</p>
+          <div class="nm-card-footer">
+            <LabEntryLink label="Launch" className="nm-card-btn" />
+          </div>
+        </article>
 
-      <article class="dir-card">
-        <div class="dir-card-top">
-          <span class="dir-pill">API</span>
-          <span class="dir-meta">Modern</span>
-        </div>
-        <h3>WebGPU Engine</h3>
-        <p>Explicit pipeline setup and command encoding prepared for compute workloads and tighter profiling.</p>
-        <div class="dir-card-foot">
-          <a class="dir-text-link" href={`${base}reference/webgpu/`}>View notes →</a>
-        </div>
-      </article>
+        <article class="nm-card">
+          <div class="nm-card-meta">
+            <span class="nm-badge">Engine</span>
+            <span>GLSL ES 3.0</span>
+          </div>
+          <h3>WebGL2 Baseline</h3>
+          <p>Reference state-machine renderer for checking driver overhead and instanced draw calls.</p>
+          <div class="nm-card-footer">
+            <a class="nm-text-link" href={`${base}reference/webgl2/`}>Documentation →</a>
+          </div>
+        </article>
+
+        <article class="nm-card">
+          <div class="nm-card-meta">
+            <span class="nm-badge">Engine</span>
+            <span>WGSL</span>
+          </div>
+          <h3>WebGPU Pipeline</h3>
+          <p>Explicit bind groups and command encoders built for compute profiling and frame timing.</p>
+          <div class="nm-card-footer">
+            <a class="nm-text-link" href={`${base}reference/webgpu/`}>Documentation →</a>
+          </div>
+        </article>
+      </div>
     </div>
-  </main>
+  </section>
+
+  <footer class="nm-footer">
+    <div class="nm-container nm-footer-inner">
+      <span>WebGL2 vs WebGPU Lab</span>
+      <span>Astro · Starlight · TypeScript</span>
+    </div>
+  </footer>
 </div>
 
 <style>
-  .dir-page {
+  .nm-shell {
     min-height: 100dvh;
-    color: #e6f0ff;
-    background: linear-gradient(180deg, #071324 0%, #0b1d36 48%, #071222 100%);
+    display: flex;
+    flex-direction: column;
+    color: #eef6ff;
+    background:
+      linear-gradient(180deg, #0b2545 0%, #0d315c 28%, #081b33 72%, #061324 100%);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
-  .dir-hero {
-    border-bottom: 1px solid rgba(147, 197, 253, 0.16);
-    background: linear-gradient(135deg, rgba(14, 41, 77, 0.92), rgba(23, 78, 138, 0.55));
-  }
-
-  .dir-hero-inner {
+  .nm-container {
+    width: 100%;
     max-width: 1120px;
     margin: 0 auto;
-    padding: clamp(2.25rem, 6vw, 4rem) 1.5rem;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+    box-sizing: border-box;
   }
 
-  .dir-eyebrow {
-    margin: 0 0 0.6rem;
-    font-size: 0.8rem;
+  .nm-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+    background: rgba(8, 27, 51, 0.82);
+    border-bottom: 1px solid rgba(147, 197, 253, 0.16);
+  }
+
+  .nm-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 58px;
+  }
+
+  .nm-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #f8fbff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  .nm-brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #60a5fa;
+    box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.2);
+  }
+
+  .nm-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nm-nav-links a {
+    color: #cfe4ff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .nm-nav-links a:hover {
+    color: #ffffff;
+  }
+
+  :global(.nm-nav-cta) {
+    padding: 0.42rem 0.8rem;
+    border-radius: 7px;
+    background: #3b82f6;
+    color: #ffffff !important;
+    font-size: 0.86rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+
+  .nm-hero {
+    padding: clamp(2.5rem, 6vw, 4.25rem) 0 clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid rgba(147, 197, 253, 0.14);
+    background: radial-gradient(900px 320px at 50% 0%, rgba(59, 130, 246, 0.28), transparent 70%);
+  }
+
+  .nm-kicker {
+    margin: 0 0 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #93c5fd;
   }
 
-  .dir-title {
+  .nm-hero h1 {
     margin: 0;
-    font-size: clamp(2rem, 4.5vw, 3.1rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: #f8fbff;
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 750;
+    color: #ffffff;
+    max-width: 22ch;
   }
 
-  .dir-subtitle {
-    margin: 0.85rem 0 0;
-    max-width: 60ch;
-    font-size: 1.05rem;
+  .nm-lead {
+    margin: 0.9rem 0 0;
+    max-width: 56ch;
+    font-size: 1.04rem;
     line-height: 1.6;
-    color: #bfd7f2;
+    color: #c7def9;
   }
 
-  .dir-actions {
+  .nm-hero-actions {
     margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
@@ -121,138 +211,149 @@ const base = import.meta.env.BASE_URL.endsWith('/')
     align-items: center;
   }
 
-  :global(.dir-cta) {
+  :global(.nm-shell .dir-cta) {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.15rem;
+    gap: 0.45rem;
+    padding: 0.68rem 1.15rem;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.92rem;
-    color: #061426;
-    background: linear-gradient(180deg, #7dd3fc, #38bdf8);
-    border: 1px solid rgba(186, 230, 253, 0.5);
+    color: #06172d;
+    background: linear-gradient(180deg, #93c5fd, #3b82f6);
   }
 
-  :global(.dir-cta:hover) {
-    filter: brightness(1.06);
-  }
-
-  .dir-secondary {
+  .nm-ghost {
     display: inline-flex;
     align-items: center;
-    padding: 0.7rem 1.1rem;
+    padding: 0.68rem 1.1rem;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.92rem;
-    color: #dbeafe;
-    background: rgba(9, 27, 51, 0.65);
-    border: 1px solid rgba(147, 197, 253, 0.25);
+    color: #e2efff;
+    background: rgba(15, 43, 79, 0.7);
+    border: 1px solid rgba(147, 197, 253, 0.28);
   }
 
-  .dir-main {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem 3.5rem;
+  .nm-section {
+    padding: 2.25rem 0 3rem;
+    flex: 1 0 auto;
   }
 
-  .dir-section-head {
+  .nm-section-bar {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(147, 197, 253, 0.14);
   }
 
-  .dir-section-head h2 {
+  .nm-section-bar h2 {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: #e2efff;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: #f0f7ff;
   }
 
-  .dir-count {
+  .nm-section-bar span {
     font-size: 0.85rem;
-    color: #8ab4e3;
+    color: #93c5fd;
   }
 
-  .dir-grid {
+  .nm-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
   @media (max-width: 900px) {
-    .dir-grid {
+    .nm-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .dir-card {
+  .nm-card {
     display: flex;
     flex-direction: column;
-    padding: 1.15rem 1.25rem;
+    padding: 1.2rem;
     border-radius: 10px;
-    background: linear-gradient(180deg, rgba(16, 42, 77, 0.88), rgba(11, 29, 54, 0.92));
-    border: 1px solid rgba(125, 211, 252, 0.16);
+    background: linear-gradient(180deg, rgba(17, 52, 94, 0.82), rgba(10, 31, 59, 0.92));
+    border: 1px solid rgba(147, 197, 253, 0.18);
   }
 
-  .dir-card-top {
+  .nm-card-meta {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
     font-size: 0.78rem;
+    color: #9cc4f2;
   }
 
-  .dir-pill {
-    padding: 0.15rem 0.5rem;
+  .nm-badge {
+    padding: 0.16rem 0.55rem;
     border-radius: 999px;
-    color: #bae6fd;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(125, 211, 252, 0.28);
+    color: #dbeafe;
+    background: rgba(59, 130, 246, 0.24);
+    border: 1px solid rgba(147, 197, 253, 0.3);
+    font-weight: 600;
   }
 
-  .dir-meta {
-    color: #8ab4e3;
-  }
-
-  .dir-card h3 {
+  .nm-card h3 {
     margin: 0 0 0.45rem;
-    font-size: 1.05rem;
-    color: #f0f7ff;
+    font-size: 1.06rem;
+    color: #ffffff;
   }
 
-  .dir-card p {
+  .nm-card p {
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.55;
-    color: #b6d0ec;
+    color: #c2daf6;
     flex: 1 1 auto;
   }
 
-  .dir-card-foot {
-    margin-top: 1.1rem;
+  .nm-card-footer {
+    margin-top: 1.15rem;
     padding-top: 0.85rem;
-    border-top: 1px solid rgba(147, 197, 253, 0.12);
+    border-top: 1px solid rgba(147, 197, 253, 0.14);
   }
 
-  :global(.dir-link-inline) {
-    padding: 0.45rem 0.8rem;
-    font-size: 0.82rem;
+  :global(.nm-card-btn) {
+    padding: 0.45rem 0.85rem !important;
+    font-size: 0.84rem !important;
   }
 
-  .dir-text-link {
-    color: #7dd3fc;
+  .nm-text-link {
+    color: #93c5fd;
     text-decoration: none;
     font-size: 0.88rem;
     font-weight: 600;
   }
+
+  .nm-footer {
+    border-top: 1px solid rgba(147, 197, 253, 0.14);
+    background: rgba(5, 17, 34, 0.75);
+  }
+
+  .nm-footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    font-size: 0.82rem;
+    color: #8cb4e2;
+  }
 </style>
 
-<script>
+<script is:inline>
   document.documentElement.classList.add('lab-fullbleed');
+</script>
+
+<script>
   document.addEventListener('astro:before-swap', () => {
     document.documentElement.classList.remove('lab-fullbleed');
   });
