@@ -1,0 +1,123 @@
+---
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const pathname = Astro.url.pathname;
+const isLab = pathname.includes('/lab/dual-canvas');
+const docsHref = `${base}guides/getting-started/`;
+const labHref = `${base}lab/dual-canvas/`;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href={base}>WebGL2 vs WebGPU Lab</a>
+
+    <div class="site-header__right">
+      <nav class="site-seg" aria-label="Workspace switcher">
+        <a
+          class:list={['site-seg__item', { 'is-active': isLab }]}
+          href={labHref}
+          aria-current={isLab ? 'page' : undefined}
+        >
+          <svg class="site-seg__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" />
+            <polygon points="13.2,6.8 11.4,11.4 6.8,13.2 8.6,8.6" />
+          </svg>
+          <span>Dual-Canvas</span>
+        </a>
+
+        <a
+          class:list={['site-seg__item', { 'is-active': !isLab && pathname !== base }]}
+          href={docsHref}
+        >
+          <svg class="site-seg__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 2.5h6l4 4v11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" />
+            <path d="M11.5 2.5v4h4" />
+            <path d="M7.5 10h5" />
+            <path d="M7.5 13.5h5" />
+          </svg>
+          <span>Docs</span>
+        </a>
+      </nav>
+
+      <slot />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(11, 25, 44, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(148, 179, 214, 0.14);
+  }
+
+  .site-header__inner {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.65rem clamp(1rem, 3vw, 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-sizing: border-box;
+  }
+
+  .site-brand {
+    color: #f4f8fd;
+    text-decoration: none;
+    font-weight: 750;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .site-header__right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .site-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.22rem;
+    border-radius: 0.65rem;
+    background: #081322;
+    border: 1px solid rgba(148, 179, 214, 0.18);
+  }
+
+  .site-seg__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.78rem;
+    border-radius: 0.48rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #9cb5d3;
+  }
+
+  .site-seg__item:hover {
+    color: #e6eef8;
+    background: rgba(148, 179, 214, 0.1);
+  }
+
+  .site-seg__item.is-active {
+    color: #071322;
+    background: #7db4e8;
+  }
+
+  .site-seg__icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
+  }
+</style>

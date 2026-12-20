@@ -82,8 +82,6 @@ html.lab-fullbleed body {
 }
 
 html.lab-fullbleed :is(
-  header,
-  .header,
   .page-title,
   h1#_top,
   nav[aria-label="Sidebar"],

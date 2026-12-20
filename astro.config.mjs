@@ -6,8 +6,11 @@ export default defineConfig({
   base: '/webgpu-vs-webgl-lab',
   integrations: [
     starlight({
-      title: 'WebGL2 vs WebGPU Lab',
-      customCss: ['./src/styles/lab-chrome.css'],
-    }),
+  title: 'WebGL2 vs WebGPU Lab',
+  customCss: ['./src/styles/lab-chrome.css'],
+  components: {
+    Header: './src/components/SiteHeader.astro',
+  },
+})
   ],
 });
