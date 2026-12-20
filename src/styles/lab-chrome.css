@@ -120,3 +120,34 @@ html.lab-fullbleed .main-frame {
 html.lab-fullbleed .sl-markdown-content > :first-child {
   margin-top: 0;
 }
+
+/* Contraste des boutons d'action bleus (texte sombre lisible sur bleu clair) */
+:is(
+  .nm-shell .dir-cta,
+  .nm-card-btn,
+  .nm-seg-item.is-active,
+  a.sl-link-button,
+  .action.primary
+) {
+  color: #071322;
+  background: #7db4e8;
+  border-color: rgba(186, 216, 245, 0.35);
+}
+
+:is(
+  .nm-shell .dir-cta,
+  .nm-card-btn,
+  .nm-seg-item.is-active,
+  a.sl-link-button,
+  .action.primary
+):hover {
+  color: #050f1c;
+  background: #93c3f0;
+}
+
+/* Harmonisation de la page / labo Dual-Canvas si hors Starlight */
+.lab-page,
+.dual-canvas-stage {
+  background: #091525;
+  color: #e6eef8;
+}
