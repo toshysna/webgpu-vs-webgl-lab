@@ -1,0 +1,201 @@
+---
+title: Measured Elements (Rendering Metrics)
+description: Instrumentation methodology and JavaScript implementation for FPS, frametime, draw calls, triangles/s, CPU cost, VRAM, shader compilation, and render bundles.
+---
+
+## 1. FPS (Frames Per Second)
+
+![FPS counter](../../../../assets/docs/measured-elements/image.png)
+
+FPS measures the **number of frames rendered per second**.
+
+### Implementation
+
+Frames are counted over a 500 ms window:
+
+```javascript
+frameCount++;
+if (now - lastFpsUpdate >= 500) {
+    fps = (frameCount * 1000) / (now - lastFpsUpdate);
+}
+```
+
+This produces a 0.5-second rolling average, stabilizing the displayed readout.
+
+:::note[Vsync Cap]
+Here the value caps at 60 FPS because the imported test object is lightweight and vsync-bound.
+:::
+
+## 2. Frametime
+
+![Raw frametime](../../../../assets/docs/measured-elements/image-1.png)
+
+Frametime is the exact duration required to render a single frame, in milliseconds.
+
+### Implementation
+
+Measured as the delta between consecutive frames:
+
+```javascript
+frametime = now - lastTime;
+lastTime = now;
+```
+
+![Frametime graph](../../../../assets/docs/measured-elements/image-2.png)
+
+This represents the raw, unsmoothed per-frame duration.
+
+:::note[60 Hz Refresh Timing]
+Values fluctuate between 16.2 ms and 16.90 ms on a 60 Hz display, matching $1 / 60\text{ s} = 16.67\text{ ms}$.
+:::
+
+---
+
+![Smoothed frametime](../../../../assets/docs/measured-elements/image-3.png)
+
+Rolling average of the last 20 raw frametimes for a smoother trendline.
+
+### Implementation
+
+```javascript
+let avgHistory = new Array(120).fill(16.6);
+let smoothWindow = 20;
+```
+
+Rolling average calculation inside `endFrame()`:
+
+```javascript
+let sum = 0;
+for (let i = Math.max(0, history.length - smoothWindow); i < history.length; i++) {
+    sum += history[i];
+}
+const avg = sum / smoothWindow;
+
+avgHistory.shift();
+avgHistory.push(avg);
+```
+
+## 3. Draw Calls
+
+![Draw calls](../../../../assets/docs/measured-elements/image-4.png)
+
+A draw call is a GPU submission command such as `gl.drawElements(...)` or `pass.drawIndexed(...)`.
+
+### Implementation
+
+```javascript
+Stats.addDrawCall();
+```
+
+Each rendered mesh increments the counter by one. More draw calls directly increase driver submission overhead.
+
+## 4. Triangles/s
+
+![Triangles per second](../../../../assets/docs/measured-elements/image-5.png)
+
+Total number of triangles submitted to the GPU per second.
+
+### Implementation
+
+```javascript
+Stats.addTriangles(mesh.indexCount / 3);
+trianglesPerSecond = fps * triangles;
+```
+
+For example, a 15,450-triangle model running at 60 FPS yields ~927,000 triangles/s.
+
+## 5. CPU Cost
+
+![CPU cost](../../../../assets/docs/measured-elements/image-6.png)
+
+Time spent by **the CPU** preparing a frame before GPU submission.
+
+### Implementation
+
+```javascript
+cpuStart = performance.now();
+// ... frame command encoding ...
+cpuCost = performance.now() - cpuStart;
+```
+
+Because both research viewers are minimalist, baseline CPU preparation cost stays around 0.10 ms on simple scenes.
+
+## 6. VRAM (GPU Buffer Memory)
+
+![VRAM usage](../../../../assets/docs/measured-elements/image-7.png)
+
+GPU memory allocated by the loaded model's geometry buffers.
+
+### Implementation
+
+Each buffer records its byte size upon creation:
+
+```javascript
+buffer._size = data.byteLength;
+```
+
+Total geometry memory is summed across all mesh attributes:
+
+```javascript
+total += sizeOf(mesh.positionBuffer);
+total += sizeOf(mesh.normalBuffer);
+total += sizeOf(mesh.uvBuffer);
+total += sizeOf(mesh.indexBuffer);
+
+Stats.setVRAM((mem / (1024 * 1024)).toFixed(2) + " MB");
+```
+
+## 7. Shader Compilation Time
+
+![Shader compile time](../../../../assets/docs/measured-elements/Capture_dcran_2026-06-08_135450.png)
+
+Time taken by the browser to compile GLSL/WGSL source code into native GPU shaders at startup.
+
+### WebGPU Implementation
+
+```javascript
+const t0 = performance.now();
+const pipeline = await device.createRenderPipelineAsync(descriptor);
+const t1 = performance.now();
+Stats.addShaderCompileTime(t1 - t0);
+```
+
+### WebGL2 Implementation
+
+```javascript
+const t0 = performance.now();
+gl.compileShader(shader);
+const t1 = performance.now(); // returns ~0 ms due to lazy compilation
+```
+
+:::note[Measurability Difference]
+In WebGPU, compilation time is real and measurable (~60 ms across Solid, Wireframe, and PBR pipelines). In WebGL2, `performance.now()` consistently reports 0 ms because the driver defers actual compilation until the first draw call.
+:::
+
+## 8. Render Bundle (Driver Overhead Saved)
+
+![Render bundle metric](../../../../assets/docs/measured-elements/Capture_dcran_2026-06-08_104817.png)
+
+Number of driver calls saved per frame by pre-recording GPU commands—a WebGPU-exclusive feature with no WebGL2 equivalent.
+
+```javascript
+// Recorded once at load time
+const bundleEncoder = device.createRenderBundleEncoder({
+    colorFormats: [navigator.gpu.getPreferredCanvasFormat()],
+    depthStencilFormat: "depth24plus"
+});
+for (const m of window.gpuMeshes) {
+    bundleEncoder.setBindGroup(0, m.bindGroups[modeKey]);
+    bundleEncoder.setVertexBuffer(0, m.positionBuffer);
+    bundleEncoder.setIndexBuffer(m.indexBuffer, m.indexFormat);
+    bundleEncoder.drawIndexed(m.indexCount);
+}
+const bundle = bundleEncoder.finish();
+
+// Replayed every frame
+pass.executeBundles([bundle]); // replaces N draw calls with 1 command
+```
+
+:::tip[Measured Impact]
+At 384 draw calls, CPU cost drops by 26% (2.30 ms → 1.70 ms). At 2,304 draw calls, savings reach 45% (17.20 ms → 9.20 ms) and frame rate recovers from 46 to 58 FPS. In WebGL2, this per-draw-call driver overhead is irreducible.
+:::

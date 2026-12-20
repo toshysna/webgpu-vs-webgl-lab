@@ -1,0 +1,57 @@
+---
+title: Measured Elements (GLB Load)
+description: Instrumentation methodology for measuring GLB binary parsing, texture decoding, and GPU buffer upload times.
+---
+
+## 1. GLB Parsing + Texture Decoding
+
+GLB parsing measures the time required to read the binary container, extract the JSON and BIN chunks, decode embedded images, and create CPU bitmaps ready for GPU upload.
+
+### Implementation
+
+```javascript
+const t0 = performance.now();
+const glb = await loadGLB(file, device);
+const t1 = performance.now();
+const parsingTime = t1 - t0;
+```
+
+:::note[Dominant Bottleneck]
+This is the longest loading phase. It is dominated by image decoding, whose cost scales with texture resolution as well as texture count.
+:::
+
+## 2. Total GPU Upload
+
+GPU upload measures the time required to transfer CPU-side buffers into GPU memory: vertex positions, normals, UVs, indices, and textures.
+
+### Implementation
+
+```javascript
+const t0 = performance.now();
+const gpuMeshes = glb.meshes.map(m => uploadGLBToGPU(device, m));
+const t1 = performance.now();
+const uploadTime = t1 - t0;
+```
+
+:::note[Object Allocation Trade-off]
+In WebGL2, this stage is slightly faster because WebGL2 creates only a single VAO per mesh. In WebGPU, it takes slightly longer because WebGPU allocates explicit vertex/index buffers, a bind group, and a uniform buffer per mesh.
+:::
+
+## 3. Total Load Time
+
+Total load time is the sum of both phases—the user-facing delay between selecting a file and seeing the 3D model rendered on screen.
+
+### Implementation
+
+```javascript
+const tStart = performance.now();
+const glb = await loadGLB(file, device);
+const gpuMeshes = glb.meshes.map(m => uploadGLBToGPU(device, m));
+const tEnd = performance.now();
+const totalTime = tEnd - tStart;
+console.log("Total load time:", totalTime.toFixed(2), "ms");
+```
+
+:::tip[Benchmark Result]
+On the chessboard scene (49 primitives, 37.92 MB), WebGPU loads in **1614.60 ms** compared to **1734.50 ms** for WebGL2—a **119.90 ms** advantage for WebGPU. Despite WebGPU's verbosity, `copyExternalImageToTexture` operates asynchronously and offloads texture work to the GPU earlier, whereas WebGL2's `gl.texImage2D` and `gl.generateMipmap` block the main thread synchronously.
+:::

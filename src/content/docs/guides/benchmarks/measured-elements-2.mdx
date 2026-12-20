@@ -1,0 +1,40 @@
+---
+title: Measured Elements (Particle Simulation)
+description: Architectural comparison between GPU-resident WebGPU compute shaders and CPU-bound WebGL2 buffer updates for particle physics.
+---
+
+## Why This Benchmark
+
+Raw rendering metrics (FPS, frametime, CPU cost) are identical between WebGL2 and WebGPU on standard static meshes because both APIs drive the same physical GPU and hit the vsync cap. Demonstrating a structural gap requires targeting what WebGPU can do natively that WebGL2 cannot: **compute shaders**.
+
+Particle simulation is the ideal workload to expose this divide:
+
+- **WebGPU:** Every particle is updated in parallel directly on the GPU inside a compute shader (position, velocity, forces, boundary collisions) without ever touching the CPU.
+- **WebGL2:** Particle physics must execute sequentially on the CPU in JavaScript, followed by a full buffer re-upload to the GPU every frame. Beyond a few tens of thousands of particles, the CPU bottlenecks and frame rates collapse while WebGPU remains smooth.
+
+## WebGPU Compute Shader Architecture
+
+The particle system is integrated directly into the WebGPU viewer with UI presets for **100,000**, **500,000**, and **1,000,000 particles**, rendered as an overlay in the same render pass alongside the loaded GLB model:
+
+- **`particle-compute.wgsl`**: Compute shader with 64 threads per workgroup; each thread updates one particle's gravity, position, and boundary bounces.
+- **`particle-render.wgsl`**: Renders particles as a `point-list`, color-mapped by velocity (blue for slow → orange for fast).
+- **`particles.js`**: `ParticleSystem` module (`init()`, `spawn(count)`, `stop()`, `simulate(encoder)`, `render(pass)`). The particle buffer uses both `STORAGE` (compute) and `VERTEX` (render) usage flags, eliminating all CPU/GPU copies.
+- **`main.js`**: Dispatches the compute pass **before** the render pass within the same command encoder.
+
+:::tip[Architectural Key]
+`simulate()` dispatches the compute shader without touching the CPU—an execution model that is structurally impossible in WebGL2.
+:::
+
+## WebGL2 CPU-Bound Equivalent
+
+To ensure an honest comparison, I implemented a symmetrical particle simulation in the WebGL2 viewer—running **entirely on the CPU**.
+
+Because WebGL2 lacks compute shaders, every particle is stored in a large interleaved JavaScript typed array (positions, velocities, lifetimes) on the main thread. Each frame, the CPU iterates through every particle to compute gravity, drag, boundary collisions, or $O(n^2)$ N-body attraction, then re-uploads the entire array to the GPU via `gl.bufferSubData()`.
+
+To keep the browser responsive, WebGL2 presets were capped at **1,000**, **5,000**, and **20,000 particles**. Beyond 20,000 particles, CPU saturation causes frametimes to spike and the UI becomes sluggish. Both viewers share identical UI controls and physics equations—only the preset particle counts differ to reflect each architecture's real-world ceiling.
+
+The WebGL2 implementation relies on three stages:
+
+1. **100% CPU simulation:** Single-threaded JavaScript loop updating every particle sequentially.
+2. **Per-frame GPU re-upload:** Full vertex buffer transfer across the CPU/GPU bus on every frame.
+3. **Point-list rendering:** Visually identical point rendering fed by a far more expensive pipeline.

@@ -1,0 +1,146 @@
+---
+title: Verbosity Comparison
+description: Code verbosity comparison between WebGL2 and WebGPU across draw calls, uniforms, mipmaps, and compute shaders.
+---
+
+## Comparative Verbosity: WebGL vs WebGPU
+
+WebGPU's verbosity is not a design flaw—it is the cost of direct GPU access. Every extra line of code corresponds to an explicit decision that WebGL previously made on your behalf, often sub-optimally. In exchange, WebGPU provides full control over GPU memory, scalable architecture, and capabilities impossible in WebGL.
+
+---
+
+## 1. Complete Draw Call
+
+This is the most frequently executed operation in a rendering engine, running for every mesh on every frame.
+
+**WebGL2**
+
+```javascript
+gl.useProgram(pipelines.solid);
+gl.uniformMatrix4fv(gl.getUniformLocation(pipelines.solid, "u_mvp"), false, mvp);
+gl.bindVertexArray(m.vao);
+gl.drawElements(gl.TRIANGLES, m.indexCount, m.indexType, 0);
+```
+
+**WebGPU**
+
+```javascript
+pass.setPipeline(pipelines.solid);
+pass.setBindGroup(0, m.bindGroups.solid);
+pass.setVertexBuffer(0, m.positionBuffer);
+pass.setIndexBuffer(m.indexBuffer, m.indexFormat);
+pass.drawIndexed(m.indexCount);
+```
+
+WebGL2 is more concise to write, but hides driver validation checks on every call. WebGPU is more explicit, yet its resources (bind groups and buffers) are created once at load time and reused every frame without revalidation.
+
+## 2. Uploading a Shader Uniform
+
+**WebGL2**
+
+```javascript
+gl.uniformMatrix4fv(gl.getUniformLocation(program, "u_mvp"), false, mvp);
+```
+
+**WebGPU**
+
+```javascript
+// Setup (once at load time)
+const uniformBuffer = device.createBuffer({
+    size: 144,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+});
+const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [{ binding: 0, resource: { buffer: uniformBuffer } }]
+});
+
+// Per frame
+device.queue.writeBuffer(uniformBuffer, 0, data);
+pass.setBindGroup(0, bindGroup);
+```
+
+In WebGL2, `getUniformLocation` is called every frame and performs a string-based lookup inside the shader program. In WebGPU, the binding is resolved once when creating the bind group; each frame simply writes raw bytes into the buffer with no lookup or validation overhead.
+
+## 3. Mipmap Generation
+
+**WebGL2** — automatic, single call
+
+```javascript
+gl.generateMipmap(gl.TEXTURE_2D);
+```
+
+**WebGPU** — manual, full blit chain
+
+```javascript
+const mipLevelCount = Math.floor(Math.log2(Math.max(width, height))) + 1;
+
+for (let i = 1; i < mipLevelCount; i++) {
+    const srcView = texture.createView({ baseMipLevel: i - 1, mipLevelCount: 1 });
+    const dstView = texture.createView({ baseMipLevel: i, mipLevelCount: 1 });
+
+    const pass = encoder.beginRenderPass({
+        colorAttachments: [{ view: dstView, loadOp: "clear", storeOp: "store" }]
+    });
+    pass.setPipeline(mipmapPipeline);
+    pass.setBindGroup(0, device.createBindGroup({
+        layout: mipmapPipeline.getBindGroupLayout(0),
+        entries: [
+            { binding: 0, resource: srcView },
+            { binding: 1, resource: sampler }
+        ]
+    }));
+    pass.draw(6);
+    pass.end();
+}
+```
+
+WebGL2 delegates mipmap generation to the driver with zero control over the filtering algorithm. WebGPU implements it explicitly through sequential render passes—requiring more boilerplate, but allowing custom filtering kernels, parallel generation, and non-standard texture formats.
+
+## 4. Compute Shaders: WebGPU-Exclusive Capability
+
+**WebGL2** — structurally impossible
+
+```javascript
+// Particle simulation: forced onto the CPU
+for (let i = 0; i < count; i++) {
+    particles[i].position += particles[i].velocity;
+    particles[i].velocity += gravity;
+}
+// Re-upload full buffer to GPU every frame
+gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+gl.bufferSubData(gl.ARRAY_BUFFER, 0, particleData); // bottleneck
+```
+
+**WebGPU** — 100% GPU-resident
+
+```wgsl
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id : vec3<u32>) {
+    let i = id.x;
+    var p = particles[i];
+    p.velocity += attraction + turbulence;
+    p.position += p.velocity;
+    particles[i] = p;
+}
+```
+
+```javascript
+// Dispatch: 1 million particles in a single command
+pass.dispatchWorkgroups(Math.ceil(1_000_000 / 64));
+```
+
+This is the deepest structural divide between the two APIs. WebGL2 is restricted to the rasterization pipeline: every simulation step must run on the CPU and re-upload data to the GPU every frame via `bufferSubData`. WebGPU runs general-purpose compute directly on the GPU with zero CPU/GPU round-trips. At 1 million particles, WebGPU holds a smooth 60 FPS while WebGL2 collapses around 20,000.
+
+## Summary
+
+| Operation | WebGL2 | WebGPU | What Verbosity Buys You |
+| --- | --- | --- | --- |
+| Complete draw call | 4 lines | 5 lines | No per-frame driver revalidation |
+| MVP uniform | 1 line | 8 setup + 2/frame | Binding resolved once, no string lookup |
+| Mipmaps | 1 line | ~20 lines | Full control over filtering algorithm & format |
+| Particle simulation | Impossible on GPU | ~10 lines WGSL | Massively parallel compute, zero CPU/GPU round-trip |
+
+:::tip[Takeaway]
+WebGPU's verbosity is an upfront investment: initial setup is longer, but every rendered frame runs on a pre-validated pipeline with zero driver guesswork and compute capabilities WebGL2 cannot match.
+:::

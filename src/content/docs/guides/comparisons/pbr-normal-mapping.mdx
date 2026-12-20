@@ -1,0 +1,47 @@
+---
+title: PBR, Normal Mapping & Float Precision
+description: WGSL vs GLSL syntax, resource bindings, color pipeline management, and floating-point precision differences.
+---
+
+## Introduction
+
+Both viewers implement the same Cook-Torrance physically based rendering (PBR) lighting model, using identical `D_GGX`, `G_Smith`, and `F_Schlick` functions, Reinhard tone mapping, and gamma correction. The underlying math is identical between WGSL and GLSL—observed differences are strictly syntactic, architectural, or tied to how each API manages the color pipeline.
+
+## WGSL vs GLSL Syntactic Differences
+
+The same algorithm is expressed differently in each shading language. WGSL enforces explicit, verbose typing (`vec3<f32>`, `f32`, `mat4x4<f32>`), whereas GLSL uses shorter keywords (`vec3`, `float`, `mat4`). Resource binding is also fundamentally different: in WGSL, every texture and sampler is declared with an explicit group and binding index (`@group(0) @binding(2)`), mapping directly to WebGPU bind groups. In GLSL, uniforms are declared by name and resolved at runtime via `gl.getUniformLocation()`, which is more flexible but incurs lookup overhead.
+
+```wgsl
+// WGSL explicit binding
+@group(0) @binding(2) var baseColorTex : texture_2d<f32>;
+@group(0) @binding(3) var mrTex        : texture_2d<f32>;
+```
+
+```glsl
+// GLSL name-based binding
+uniform sampler2D u_baseColor;
+uniform sampler2D u_mrTex;
+```
+
+## Normal Mapping
+
+The `perturbNormal` function is identical across both shaders. It constructs an approximated tangent frame from the geometric normal—without relying on glTF tangents—and perturbs the normal using values sampled from the normal map. Visual results are consistent across both viewers on all tested assets.
+
+## Observed Visual Divergence
+
+Two visual differences appeared when comparing both viewers on the exact same assets:
+
+1. **Color saturation:** WebGL2 renders textures with higher saturation than WebGPU on identical assets. This stems from final color-pipeline handling: WebGPU explicitly configures the surface format via `navigator.gpu.getPreferredCanvasFormat()` and `alphaMode: "premultiplied"`, giving a fully controlled color pipeline. WebGL2 delegates part of this management to the driver and browser, which can introduce implicit gamma adjustments depending on the platform and yield higher-contrast colors.
+2. **Metallic materials:** The chessboard pawn heads appear white in WebGPU and red in WebGL2 from the same GLB file. This divergence does not come from the shader itself, but from channel mapping in the `mrTex` texture. Depending on the glTF exporter, the R, G, and B channels of the metallic-roughness texture may be packed differently. Both shaders read the same channels, so non-standard channel ordering causes divergent metallic and roughness values—and markedly different visual output.
+
+## What WebGPU Unlocks Beyond WebGL2
+
+Beyond these rendering differences, WebGPU enables shading capabilities inaccessible in WebGL2:
+
+- **Precomputed IBL cubemaps:** Compute shaders can pre-convolve environment cubemaps for image-based lighting (IBL), producing realistic reflections on metallic surfaces.
+- **Multi-pass post-processing:** Multiple pipelines allow bloom, ambient occlusion, and depth of field in separate passes without recreating pipeline state.
+- **Guaranteed `highp` float precision:** WGSL guarantees 32-bit `highp` floating-point precision by default, whereas GLSL ES requires explicit precision qualifiers and can silently fall back to lower precision on certain mobile drivers.
+
+:::note[Future Work]
+An IBL implementation was attempted during this internship but could not be completed within the available timeframe. It remains a concrete next step for the project.
+:::

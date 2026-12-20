@@ -1,0 +1,52 @@
+---
+title: GLB Loading Comparison
+description: End-to-end GLB scene loading benchmarks and scalability projections for WebGL2 and WebGPU.
+---
+
+## GLB Scene Load Time
+
+In WebGL vs. WebGPU benchmarks, attention usually focuses on rendering throughput: FPS, frametime, and draw calls. Yet load time is equally critical in an immersive installation like TORE—a system that takes several seconds to display content breaks immersion before rendering even begins.
+
+To measure this phase, I instrumented both viewers with `performance.now()` markers across three loading stages: GLB parsing and texture decoding, GPU buffer uploads, and pipeline/bind-group creation. Results on the chessboard scene (49 primitives, 37.92 MB) show an unexpected lead: despite higher API verbosity, WebGPU loads the scene roughly **120 ms faster** than WebGL2—and on larger assets, that gap widens substantially.
+
+### WebGL vs WebGPU Load Time: Chessboard (49 Draw Calls)
+
+**Test asset:** Chessboard GLB (49 primitives, ~37.92 MB VRAM)  
+**Hardware:** Nvidia GeForce RTX 5060 Ti  
+**Browser:** Chrome (WebGPU) / Edge (WebGL2)
+
+![WebGL2](../../../../assets/docs/glb-loading/image.png)
+
+WebGL2
+
+![WebGPU](../../../../assets/docs/glb-loading/image-1.png)
+
+WebGPU
+
+| Metric | WebGPU | WebGL2 | Delta |
+| --- | --- | --- | --- |
+| GLB parsing + textures | 1586.20 ms | 1716.90 ms | +130.70 ms WebGL2 |
+| Total GPU upload | 28.40 ms | 17.60 ms | +10.80 ms WebGPU |
+| Total load time | 1614.60 ms | 1734.50 ms | +119.90 ms WebGL2 |
+
+### Interpretation
+
+WebGPU loads the chessboard approximately 120 ms faster than WebGL2. The advantage comes entirely from GLB parsing and texture decoding rather than GPU buffer upload. Although counter-intuitive given WebGPU's verbosity, the reason is architectural: in WebGL2, `gl.texImage2D` and `gl.generateMipmap` are synchronous calls that block the main thread. In WebGPU, `copyExternalImageToTexture` is asynchronous and offloads work to the GPU earlier.
+
+GPU upload itself is slightly slower in WebGPU (28.40 ms vs. 17.60 ms) because WebGPU allocates more explicit GPU objects per mesh—a vertex/index buffer, a bind group, and a uniform buffer—whereas WebGL2 only creates a VAO.
+
+### Linear Projection: Load Time Scalability
+
+Assuming a linear relationship between draw-call count and load time, larger scenes scale as follows:
+
+| Draw Calls | WebGPU (Estimated) | WebGL2 (Estimated) | Estimated Delta |
+| --- | --- | --- | --- |
+| 49 (measured) | 1614.60 ms | 1734.50 ms | 119.90 ms |
+| 98 (×2) | ~3229 ms | ~3469 ms | ~240 ms |
+| 196 (×4) | ~6458 ms | ~6938 ms | ~480 ms |
+| 392 (×8) | ~12916 ms | ~13876 ms | ~960 ms |
+| 784 (×16) | ~25832 ms | ~27752 ms | ~1920 ms |
+
+:::note[Extrapolation Caveat]
+This projection is an indicative linear extrapolation. In practice, load time is not strictly linear because texture decoding dominates total duration, and its cost depends as much on texture resolution as on primitive count.
+:::
