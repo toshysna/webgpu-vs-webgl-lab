@@ -4,6 +4,7 @@ import LabEntryLink from './LabEntryLink.astro';
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
+const docsHref = `${base}guides/getting-started/`;
 ---
 
 <div class="nm-shell">
@@ -13,9 +14,22 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         <span class="nm-brand-dot" aria-hidden="true"></span>
         <span>WebGL2 vs WebGPU Lab</span>
       </a>
-      <div class="nm-nav-links">
-        <LabEntryLink label="Dual-Canvas" className="nm-nav-cta" />
-        <a href={`${base}guides/getting-started/`}>Docs</a>
+
+      <div class="nm-seg" role="group" aria-label="Workspace switcher">
+        <a class="nm-seg-item is-active" href={`${base}lab/dual-canvas/`} aria-current="page">
+          <svg class="nm-seg-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" />
+            <polygon points="13.2,6.8 11.4,11.4 6.8,13.2 8.6,8.6" />
+          </svg>
+          <span>Dual-Canvas</span>
+        </a>
+
+        <a class="nm-seg-item" href={docsHref}>
+          <svg class="nm-seg-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M4 15.5V4.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5v11l-3-1.8-3 1.8-3-1.8-3 1.8Z" />
+          </svg>
+          <span>Docs</span>
+        </a>
       </div>
     </div>
   </nav>
@@ -29,7 +43,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
       </p>
       <div class="nm-hero-actions">
         <LabEntryLink label="Open Dual-Canvas Lab" />
-        <a class="nm-ghost" href={`${base}guides/getting-started/`}>Read documentation</a>
+        <a class="nm-ghost" href={docsHref}>Read documentation</a>
       </div>
     </div>
   </section>
@@ -143,31 +157,44 @@ const base = import.meta.env.BASE_URL.endsWith('/')
     box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.2);
   }
 
-  .nm-nav-links {
-    display: flex;
+  .nm-seg {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    background: rgba(6, 19, 38, 0.85);
+    border: 1px solid rgba(125, 211, 252, 0.22);
   }
 
-  .nm-nav-links a {
-    color: #cfe4ff;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-
-  .nm-nav-links a:hover {
-    color: #ffffff;
-  }
-
-  :global(.nm-nav-cta) {
+  .nm-seg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     padding: 0.42rem 0.8rem;
-    border-radius: 7px;
-    background: #3b82f6;
-    color: #ffffff !important;
+    border-radius: 0.55rem;
     font-size: 0.86rem;
     font-weight: 600;
     text-decoration: none;
+    color: #93c5fd;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .nm-seg-item:hover {
+    color: #e0f2fe;
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .nm-seg-item.is-active {
+    color: #051629;
+    background: linear-gradient(180deg, #93c5fd, #38bdf8);
+    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+  }
+
+  .nm-seg-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
   }
 
   .nm-hero {
