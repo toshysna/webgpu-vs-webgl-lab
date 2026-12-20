@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://VOTRE_USER.github.io',
+  site: 'https://toshysna.github.io',
   base: '/webgpu-vs-webgl-lab',
   integrations: [
     starlight({
