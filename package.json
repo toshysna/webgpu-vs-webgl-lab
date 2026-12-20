@@ -13,5 +13,8 @@
     "@astrojs/starlight": "^0.43.3",
     "astro": "^7.3.6",
     "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74"
   }
 }

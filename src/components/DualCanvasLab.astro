@@ -1,0 +1,116 @@
+---
+interface Props {
+  modelPath?: string;
+}
+const { modelPath = 'models/scene.glb' } = Astro.props;
+const assetBaseUrl = import.meta.env.BASE_URL;
+---
+
+<div class="lab-grid" data-asset-base={assetBaseUrl} data-model-path={modelPath}>
+  <section class="panel">
+    <header>
+      <strong>WebGL2</strong>
+      <span data-status="webgl2">Initialisation…</span>
+    </header>
+    <canvas data-canvas="webgl2"></canvas>
+  </section>
+
+  <section class="panel">
+    <header>
+      <strong>WebGPU</strong>
+      <span data-status="webgpu">Initialisation…</span>
+    </header>
+    <canvas data-canvas="webgpu"></canvas>
+  </section>
+</div>
+
+<style>
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .panel {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: var(--sl-color-black);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 320px;
+  }
+</style>
+
+<script>
+  import { WebGL2Engine } from '../engines/webgl/WebGL2Engine';
+  import { WebGPUEngine } from '../engines/webgpu/WebGPUEngine';
+
+  const root = document.querySelector<HTMLElement>('.lab-grid');
+  if (root) {
+    const assetBase = root.dataset.assetBase ?? '/';
+    const glCanvas = root.querySelector<HTMLCanvasElement>('[data-canvas="webgl2"]');
+    const gpuCanvas = root.querySelector<HTMLCanvasElement>('[data-canvas="webgpu"]');
+    const glStatus = root.querySelector<HTMLElement>('[data-status="webgl2"]');
+    const gpuStatus = root.querySelector<HTMLElement>('[data-status="webgpu"]');
+
+    const glEngine = new WebGL2Engine();
+    const gpuEngine = new WebGPUEngine();
+
+    let glReady = false;
+    let gpuReady = false;
+
+    const syncSizes = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (glCanvas && glReady) {
+        glEngine.resize(glCanvas.clientWidth, glCanvas.clientHeight, dpr);
+      }
+      if (gpuCanvas && gpuReady) {
+        gpuEngine.resize(gpuCanvas.clientWidth, gpuCanvas.clientHeight, dpr);
+      }
+    };
+
+    (async () => {
+      if (glCanvas) {
+        try {
+          await glEngine.init(glCanvas, assetBase);
+          glReady = true;
+          if (glStatus) glStatus.textContent = 'Actif';
+        } catch (err) {
+          if (glStatus) glStatus.textContent = (err as Error).message;
+        }
+      }
+
+      if (gpuCanvas) {
+        try {
+          await gpuEngine.init(gpuCanvas, assetBase);
+          gpuReady = true;
+          if (gpuStatus) gpuStatus.textContent = 'Actif';
+        } catch (err) {
+          if (gpuStatus) gpuStatus.textContent = (err as Error).message;
+        }
+      }
+
+      syncSizes();
+      const ro = new ResizeObserver(syncSizes);
+      if (glCanvas) ro.observe(glCanvas);
+      if (gpuCanvas) ro.observe(gpuCanvas);
+
+      const tick = (now: number) => {
+        if (glReady) glEngine.render(now);
+        if (gpuReady) gpuEngine.render(now);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })();
+  }
+</script>
