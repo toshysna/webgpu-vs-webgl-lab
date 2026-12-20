@@ -41,7 +41,7 @@ const docsHref = `${base}guides/getting-started/`;
       <p class="nm-kicker">GPU Benchmark Directory</p>
       <h1>Compare WebGL2 and WebGPU side by side.</h1>
       <p class="nm-lead">
-        Clean static hub for dual-context frame pacing, DPR sync tests, and engine notes.
+        Static hub for dual-context frame pacing, DPR sync tests, and engine notes.
       </p>
       <div class="nm-hero-actions">
         <LabEntryLink label="Open Dual-Canvas Lab" />
@@ -110,9 +110,8 @@ const docsHref = `${base}guides/getting-started/`;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    color: #eef6ff;
-    background:
-      linear-gradient(180deg, #0b2545 0%, #0d315c 28%, #081b33 72%, #061324 100%);
+    color: #e6eef8;
+    background: linear-gradient(180deg, #0b192c 0%, #091525 100%);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
@@ -128,9 +127,9 @@ const docsHref = `${base}guides/getting-started/`;
     position: sticky;
     top: 0;
     z-index: 10;
-    backdrop-filter: blur(10px);
-    background: rgba(8, 27, 51, 0.82);
-    border-bottom: 1px solid rgba(147, 197, 253, 0.16);
+    background: rgba(11, 25, 44, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(148, 179, 214, 0.14);
   }
 
   .nm-nav-inner {
@@ -144,45 +143,44 @@ const docsHref = `${base}guides/getting-started/`;
   .nm-brand {
     display: inline-flex;
     align-items: center;
-    color: #f8fbff;
+    color: #f4f8fd;
     text-decoration: none;
-    font-weight: 750;
-    font-size: 1.22rem;
+    font-weight: 700;
+    font-size: 1.2rem;
     letter-spacing: -0.02em;
   }
 
   .nm-seg {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 0.75rem;
-    background: rgba(6, 19, 38, 0.85);
-    border: 1px solid rgba(125, 211, 252, 0.22);
+    gap: 0.2rem;
+    padding: 0.22rem;
+    border-radius: 0.65rem;
+    background: #081322;
+    border: 1px solid rgba(148, 179, 214, 0.18);
   }
 
   .nm-seg-item {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.42rem 0.8rem;
-    border-radius: 0.55rem;
-    font-size: 0.86rem;
+    padding: 0.4rem 0.78rem;
+    border-radius: 0.48rem;
+    font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
-    color: #93c5fd;
+    color: #9cb5d3;
     transition: background-color 140ms ease, color 140ms ease;
   }
 
   .nm-seg-item:hover {
-    color: #e0f2fe;
-    background: rgba(56, 189, 248, 0.12);
+    color: #e6eef8;
+    background: rgba(148, 179, 214, 0.1);
   }
 
   .nm-seg-item.is-active {
-    color: #051629;
-    background: linear-gradient(180deg, #93c5fd, #38bdf8);
-    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+    color: #071322;
+    background: #7db4e8;
   }
 
   .nm-seg-icon {
@@ -192,40 +190,40 @@ const docsHref = `${base}guides/getting-started/`;
   }
 
   .nm-hero {
-    padding: clamp(2.5rem, 6vw, 4.25rem) 0 clamp(2rem, 4vw, 3rem);
-    border-bottom: 1px solid rgba(147, 197, 253, 0.14);
-    background: radial-gradient(900px 320px at 50% 0%, rgba(59, 130, 246, 0.28), transparent 70%);
+    padding: clamp(2.4rem, 5.5vw, 3.75rem) 0 clamp(1.9rem, 3.5vw, 2.75rem);
+    border-bottom: 1px solid rgba(148, 179, 214, 0.12);
+    background: #0d1e35;
   }
 
   .nm-kicker {
-    margin: 0 0 0.65rem;
-    font-size: 0.78rem;
-    font-weight: 700;
+    margin: 0 0 0.6rem;
+    font-size: 0.76rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #93c5fd;
+    color: #8aa8c9;
   }
 
   .nm-hero h1 {
     margin: 0;
-    font-size: clamp(1.9rem, 4.2vw, 3rem);
-    line-height: 1.12;
+    font-size: clamp(1.85rem, 4vw, 2.75rem);
+    line-height: 1.14;
     letter-spacing: -0.025em;
-    font-weight: 750;
-    color: #ffffff;
+    font-weight: 700;
+    color: #f4f8fd;
     max-width: 22ch;
   }
 
   .nm-lead {
-    margin: 0.9rem 0 0;
+    margin: 0.85rem 0 0;
     max-width: 56ch;
-    font-size: 1.04rem;
+    font-size: 1rem;
     line-height: 1.6;
-    color: #c7def9;
+    color: #b4c7de;
   }
 
   .nm-hero-actions {
-    margin-top: 1.5rem;
+    margin-top: 1.45rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -236,30 +234,42 @@ const docsHref = `${base}guides/getting-started/`;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.68rem 1.15rem;
-    border-radius: 8px;
+    padding: 0.65rem 1.1rem;
+    border-radius: 7px;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.92rem;
-    color: #06172d;
-    background: linear-gradient(180deg, #93c5fd, #3b82f6);
+    font-size: 0.9rem;
+    color: #071322;
+    background: #7db4e8;
+    border: 1px solid rgba(186, 216, 245, 0.35);
+    transition: background-color 140ms ease;
+  }
+
+  :global(.nm-shell .dir-cta:hover) {
+    background: #93c3f0;
   }
 
   .nm-ghost {
     display: inline-flex;
     align-items: center;
-    padding: 0.68rem 1.1rem;
-    border-radius: 8px;
+    padding: 0.65rem 1.05rem;
+    border-radius: 7px;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.92rem;
-    color: #e2efff;
-    background: rgba(15, 43, 79, 0.7);
-    border: 1px solid rgba(147, 197, 253, 0.28);
+    font-size: 0.9rem;
+    color: #d8e5f3;
+    background: transparent;
+    border: 1px solid rgba(148, 179, 214, 0.24);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .nm-ghost:hover {
+    background: rgba(148, 179, 214, 0.08);
+    border-color: rgba(148, 179, 214, 0.38);
   }
 
   .nm-section {
-    padding: 2.25rem 0 3rem;
+    padding: 2.1rem 0 3rem;
     flex: 1 0 auto;
   }
 
@@ -269,19 +279,19 @@ const docsHref = `${base}guides/getting-started/`;
     justify-content: space-between;
     margin-bottom: 1rem;
     padding-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(147, 197, 253, 0.14);
+    border-bottom: 1px solid rgba(148, 179, 214, 0.12);
   }
 
   .nm-section-bar h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 650;
-    color: #f0f7ff;
+    color: #edf4fc;
   }
 
   .nm-section-bar span {
-    font-size: 0.85rem;
-    color: #93c5fd;
+    font-size: 0.82rem;
+    color: #8aa8c9;
   }
 
   .nm-grid {
@@ -299,74 +309,78 @@ const docsHref = `${base}guides/getting-started/`;
   .nm-card {
     display: flex;
     flex-direction: column;
-    padding: 1.2rem;
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(17, 52, 94, 0.82), rgba(10, 31, 59, 0.92));
-    border: 1px solid rgba(147, 197, 253, 0.18);
+    padding: 1.15rem 1.2rem;
+    border-radius: 8px;
+    background: #0e2038;
+    border: 1px solid rgba(148, 179, 214, 0.15);
   }
 
   .nm-card-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
     font-size: 0.78rem;
-    color: #9cc4f2;
+    color: #8aa8c9;
   }
 
   .nm-badge {
-    padding: 0.16rem 0.55rem;
-    border-radius: 999px;
-    color: #dbeafe;
-    background: rgba(59, 130, 246, 0.24);
-    border: 1px solid rgba(147, 197, 253, 0.3);
+    padding: 0.14rem 0.5rem;
+    border-radius: 5px;
+    color: #c8ddf3;
+    background: rgba(125, 180, 232, 0.12);
+    border: 1px solid rgba(125, 180, 232, 0.22);
     font-weight: 600;
   }
 
   .nm-card h3 {
-    margin: 0 0 0.45rem;
-    font-size: 1.06rem;
-    color: #ffffff;
+    margin: 0 0 0.42rem;
+    font-size: 1.04rem;
+    color: #f4f8fd;
   }
 
   .nm-card p {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 0.89rem;
     line-height: 1.55;
-    color: #c2daf6;
+    color: #b1c4da;
     flex: 1 1 auto;
   }
 
   .nm-card-footer {
-    margin-top: 1.15rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid rgba(147, 197, 253, 0.14);
+    margin-top: 1.1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(148, 179, 214, 0.11);
   }
 
   :global(.nm-card-btn) {
-    padding: 0.45rem 0.85rem !important;
-    font-size: 0.84rem !important;
+    padding: 0.42rem 0.82rem !important;
+    font-size: 0.83rem !important;
   }
 
   .nm-text-link {
-    color: #93c5fd;
+    color: #9cc4ea;
     text-decoration: none;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     font-weight: 600;
   }
 
+  .nm-text-link:hover {
+    color: #d6e8fa;
+  }
+
   .nm-footer {
-    border-top: 1px solid rgba(147, 197, 253, 0.14);
-    background: rgba(5, 17, 34, 0.75);
+    border-top: 1px solid rgba(148, 179, 214, 0.12);
+    background: #081424;
   }
 
   .nm-footer-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 54px;
+    min-height: 52px;
     font-size: 0.82rem;
-    color: #8cb4e2;
+    color: #7e9bbd;
   }
 </style>
 
