@@ -1,30 +1,54 @@
-html.lab-fullbleed header,
-html.lab-fullbleed .header,
-html.lab-fullbleed .page-title,
-html.lab-fullbleed h1#_top,
-html.lab-fullbleed .right-sidebar-container,
-html.lab-fullbleed .sidebar-pane,
-html.lab-fullbleed footer,
-html.lab-fullbleed .pagination-links {
+/* Starlight lab / fullbleed chrome overrides */
+html.lab-fullbleed {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.lab-fullbleed body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* Masque la navigation et les marges éditoriales uniquement sur les pages labo / accueil */
+html.lab-fullbleed :is(
+  header,
+  .header,
+  .page-title,
+  h1#_top,
+  nav[aria-label="Sidebar"],
+  .sidebar-pane,
+  .right-sidebar-container,
+  .right-sidebar,
+  footer,
+  .pagination-links
+) {
   display: none !important;
 }
 
-html.lab-fullbleed,
-html.lab-fullbleed body,
-html.lab-fullbleed .page,
-html.lab-fullbleed .main-frame,
-html.lab-fullbleed .main-pane,
-html.lab-fullbleed main,
-html.lab-fullbleed .content-panel,
-html.lab-fullbleed .sl-container,
-html.lab-fullbleed .sl-markdown-content {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
+/* Étire la zone principale sur 100 % de la largeur sans casser le scroll vertical */
+html.lab-fullbleed :is(
+  .page,
+  .main-frame,
+  .main-pane,
+  main,
+  .content-panel,
+  .sl-container,
+  .sl-markdown-content
+) {
+  width: 100%;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
 html.lab-fullbleed .main-frame {
-  display: block !important;
+  display: block;
+  grid-template-columns: none;
+}
+
+html.lab-fullbleed .sl-markdown-content > :first-child {
+  margin-top: 0;
 }
