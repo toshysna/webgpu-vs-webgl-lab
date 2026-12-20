@@ -1,0 +1,25 @@
+html.lab-fullbleed header,
+html.lab-fullbleed .header,
+html.lab-fullbleed nav[aria-label="Sidebar"],
+html.lab-fullbleed .sidebar-pane,
+html.lab-fullbleed .right-sidebar-container,
+html.lab-fullbleed .right-sidebar,
+html.lab-fullbleed footer,
+html.lab-fullbleed .pagination-links,
+html.lab-fullbleed h1#_top {
+  display: none !important;
+}
+
+html.lab-fullbleed .page,
+html.lab-fullbleed .main-frame,
+html.lab-fullbleed main,
+html.lab-fullbleed .content-panel,
+html.lab-fullbleed .sl-container,
+html.lab-fullbleed .sl-markdown-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}

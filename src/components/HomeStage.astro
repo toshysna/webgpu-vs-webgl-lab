@@ -1,215 +1,256 @@
 ---
 import LabEntryLink from './LabEntryLink.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 ---
 
-<div class="home-stage">
-  <div class="home-grid-bg" aria-hidden="true"></div>
+<div class="dir-page">
+  <header class="dir-hero">
+    <div class="dir-hero-inner">
+      <p class="dir-eyebrow">GPU Benchmark Directory · Astro &amp; Starlight</p>
+      <h1 class="dir-title">WebGL2 vs WebGPU Lab</h1>
+      <p class="dir-subtitle">
+        Side-by-side rendering hub, live frame-rate telemetry, and technical notes in one static build.
+      </p>
+      <div class="dir-actions">
+        <LabEntryLink label="Open Dual-Canvas Lab" />
+        <a class="dir-secondary" href={`${base}guides/getting-started/`}>Documentation</a>
+      </div>
+    </div>
+  </header>
 
-  <section class="home-hero">
-    <div class="home-kicker">
-      <span class="pulse-dot"></span>
-      <span>BENCHMARKING TEMPS RÉEL · STATIQUE ASTRO + STARLIGHT</span>
+  <main class="dir-main">
+    <div class="dir-section-head">
+      <h2>Available Modules</h2>
+      <span class="dir-count">3 entries</span>
     </div>
 
-    <h1 class="home-title">
-      WebGL2 <span class="vs">vs</span> WebGPU
-    </h1>
+    <div class="dir-grid">
+      <article class="dir-card">
+        <div class="dir-card-top">
+          <span class="dir-pill">Lab</span>
+          <span class="dir-meta">Dual Context</span>
+        </div>
+        <h3>Dual-Canvas Comparison</h3>
+        <p>Run WebGL2 and WebGPU side by side with shared resize handling, DPR sync, and fullscreen mode.</p>
+        <div class="dir-card-foot">
+          <LabEntryLink label="Launch" className="dir-link-inline" />
+        </div>
+      </article>
 
-    <p class="home-sub">
-      Deux contextes graphiques côte à côte, télémétrie FPS en direct et enveloppe éditoriale légère pour isoler l'overhead moteur.
-    </p>
+      <article class="dir-card">
+        <div class="dir-card-top">
+          <span class="dir-pill">API</span>
+          <span class="dir-meta">Baseline</span>
+        </div>
+        <h3>WebGL2 Engine</h3>
+        <p>Mature browser support and familiar state machine used as the reference baseline for frame pacing.</p>
+        <div class="dir-card-foot">
+          <a class="dir-text-link" href={`${base}reference/webgl2/`}>View notes →</a>
+        </div>
+      </article>
 
-    <div class="home-actions">
-      <LabEntryLink label="Ouvrir le Dual-Canvas" />
+      <article class="dir-card">
+        <div class="dir-card-top">
+          <span class="dir-pill">API</span>
+          <span class="dir-meta">Modern</span>
+        </div>
+        <h3>WebGPU Engine</h3>
+        <p>Explicit pipeline setup and command encoding prepared for compute workloads and tighter profiling.</p>
+        <div class="dir-card-foot">
+          <a class="dir-text-link" href={`${base}reference/webgpu/`}>View notes →</a>
+        </div>
+      </article>
     </div>
-  </section>
-
-  <section class="home-cards" aria-label="APIs comparées">
-    <article class="api-card api-card--gl">
-      <div class="api-top">
-        <span class="api-tag">GL2</span>
-        <span class="api-spec">OpenGL ES 3.0</span>
-      </div>
-      <h2>WebGL2</h2>
-      <p>Pipeline éprouvé, compatibilité large, idéal comme baseline CPU/driver sur les scènes instanciées.</p>
-    </article>
-
-    <article class="api-card api-card--gpu">
-      <div class="api-top">
-        <span class="api-tag">WGPU</span>
-        <span class="api-spec">Modern GPU API</span>
-      </div>
-      <h2>WebGPU</h2>
-      <p>État explicite, préparation de commandes plus propre et base directe pour compute shaders &amp; profiling fin.</p>
-    </article>
-  </section>
+  </main>
 </div>
 
 <style>
-  .home-stage {
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    padding: clamp(1.5rem, 5vw, 3.5rem);
-    background:
-      radial-gradient(780px 380px at 12% 0%, rgba(34, 211, 238, 0.16), transparent 62%),
-      radial-gradient(780px 380px at 88% 8%, rgba(245, 158, 11, 0.16), transparent 62%),
-      #060911;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    color: #e2e8f0;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+  .dir-page {
+    min-height: 100dvh;
+    color: #e6f0ff;
+    background: linear-gradient(180deg, #071324 0%, #0b1d36 48%, #071222 100%);
   }
 
-  .home-grid-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-    background-size: 36px 36px;
-    mask-image: radial-gradient(ellipse 80% 75% at 50% 25%, #000 35%, transparent 100%);
+  .dir-hero {
+    border-bottom: 1px solid rgba(147, 197, 253, 0.16);
+    background: linear-gradient(135deg, rgba(14, 41, 77, 0.92), rgba(23, 78, 138, 0.55));
   }
 
-  .home-hero,
-  .home-cards {
-    position: relative;
-    z-index: 1;
+  .dir-hero-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(2.25rem, 6vw, 4rem) 1.5rem;
   }
 
-  .home-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: #cbd5e1;
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-  }
-
-  .pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: #34d399;
-    box-shadow: 0 0 12px #34d399;
-  }
-
-  .home-title {
-    margin: 1.15rem 0 0.75rem;
-    font-size: clamp(2.2rem, 6vw, 4.2rem);
-    line-height: 1.03;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-  }
-
-  .home-title .vs {
-    font-size: 0.55em;
-    vertical-align: middle;
-    margin-inline: 0.25rem;
-    color: #94a3b8;
+  .dir-eyebrow {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #93c5fd;
   }
 
-  .home-sub {
-    max-width: 62ch;
+  .dir-title {
     margin: 0;
-    font-size: clamp(1rem, 1.6vw, 1.15rem);
-    line-height: 1.6;
-    color: #94a3b8;
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #f8fbff;
   }
 
-  .home-actions {
-    margin-top: 1.6rem;
+  .dir-subtitle {
+    margin: 0.85rem 0 0;
+    max-width: 60ch;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #bfd7f2;
+  }
+
+  .dir-actions {
+    margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    align-items: center;
   }
 
-  :global(.home-cta) {
+  :global(.dir-cta) {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.8rem 1.25rem;
-    border-radius: 12px;
+    gap: 0.5rem;
+    padding: 0.7rem 1.15rem;
+    border-radius: 8px;
     text-decoration: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: #f8fafc;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(245, 158, 11, 0.24));
-    border: 1px solid rgba(226, 232, 240, 0.32);
-    transition: transform 150ms ease, border-color 150ms ease;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #061426;
+    background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+    border: 1px solid rgba(186, 230, 253, 0.5);
   }
 
-  :global(.home-cta:hover) {
-    transform: translateY(-2px);
-    border-color: rgba(248, 250, 252, 0.6);
+  :global(.dir-cta:hover) {
+    filter: brightness(1.06);
   }
 
-  .home-cards {
-    margin-top: 2rem;
+  .dir-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.7rem 1.1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #dbeafe;
+    background: rgba(9, 27, 51, 0.65);
+    border: 1px solid rgba(147, 197, 253, 0.25);
+  }
+
+  .dir-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3.5rem;
+  }
+
+  .dir-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .dir-section-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #e2efff;
+  }
+
+  .dir-count {
+    font-size: 0.85rem;
+    color: #8ab4e3;
+  }
+
+  .dir-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
-  @media (max-width: 780px) {
-    .home-cards {
+  @media (max-width: 900px) {
+    .dir-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .api-card {
+  .dir-card {
+    display: flex;
+    flex-direction: column;
     padding: 1.15rem 1.25rem;
-    border-radius: 14px;
-    background: rgba(12, 18, 32, 0.82);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(16, 42, 77, 0.88), rgba(11, 29, 54, 0.92));
+    border: 1px solid rgba(125, 211, 252, 0.16);
   }
 
-  .api-card--gl {
-    border-top: 2px solid #22d3ee;
-  }
-
-  .api-card--gpu {
-    border-top: 2px solid #f59e0b;
-  }
-
-  .api-top {
+  .dir-card-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.65rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
   }
 
-  .api-card--gl .api-tag {
-    color: #22d3ee;
+  .dir-pill {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(125, 211, 252, 0.28);
   }
 
-  .api-card--gpu .api-tag {
-    color: #f59e0b;
+  .dir-meta {
+    color: #8ab4e3;
   }
 
-  .api-spec {
-    color: #64748b;
+  .dir-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+    color: #f0f7ff;
   }
 
-  .api-card h2 {
-    margin: 0 0 0.35rem;
-    font-size: 1.1rem;
-  }
-
-  .api-card p {
+  .dir-card p {
     margin: 0;
     font-size: 0.9rem;
-    line-height: 1.5;
-    color: #94a3b8;
+    line-height: 1.55;
+    color: #b6d0ec;
+    flex: 1 1 auto;
+  }
+
+  .dir-card-foot {
+    margin-top: 1.1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(147, 197, 253, 0.12);
+  }
+
+  :global(.dir-link-inline) {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .dir-text-link {
+    color: #7dd3fc;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
   }
 </style>
+
+<script>
+  document.documentElement.classList.add('lab-fullbleed');
+  document.addEventListener('astro:before-swap', () => {
+    document.documentElement.classList.remove('lab-fullbleed');
+  });
+</script>
