@@ -1,4 +1,74 @@
-/* Starlight lab / fullbleed chrome overrides */
+/* Global Starlight blue theme (aligned with HomeStage) */
+:root {
+  --sl-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --sl-color-bg: #091525;
+  --sl-color-bg-nav: rgba(11, 25, 44, 0.92);
+  --sl-color-bg-sidebar: #0b192c;
+  --sl-color-bg-inline-code: #0e2038;
+  --sl-color-bg-card: #0e2038;
+
+  --sl-color-text: #e6eef8;
+  --sl-color-text-accent: #9cc4ea;
+  --sl-color-hairline: rgba(148, 179, 214, 0.14);
+  --sl-color-hairline-light: rgba(148, 179, 214, 0.24);
+
+  --sl-color-accent-low: #0e2038;
+  --sl-color-accent: #7db4e8;
+  --sl-color-accent-high: #d8e5f3;
+}
+
+html {
+  background: #091525;
+  color: #e6eef8;
+  font-family: var(--sl-font);
+}
+
+body {
+  background: linear-gradient(180deg, #0b192c 0%, #091525 100%);
+  color: #e6eef8;
+  margin: 0;
+}
+
+/* Header, sidebar et panneaux Starlight */
+header.header,
+.sidebar-pane,
+nav[aria-label="Main"] {
+  border-color: rgba(148, 179, 214, 0.14);
+}
+
+/* Cartes, callouts et blocs de code harmonisés avec .nm-card */
+.card,
+.sl-link-card,
+aside.starlight-aside,
+pre {
+  background-color: #0e2038 !important;
+  border-color: rgba(148, 179, 214, 0.15) !important;
+  border-radius: 8px;
+}
+
+.sl-link-card:hover,
+.card:hover {
+  border-color: rgba(148, 179, 214, 0.32) !important;
+}
+
+/* Liens et pagination */
+.sl-markdown-content a:not(.sl-link-card) {
+  color: #9cc4ea;
+}
+
+.sl-markdown-content a:not(.sl-link-card):hover {
+  color: #d6e8fa;
+}
+
+.pagination-links a {
+  background: #0e2038;
+  border-color: rgba(148, 179, 214, 0.18);
+  border-radius: 7px;
+}
+
+/* Fullbleed chrome overrides (accueil / pages labo uniquement) */
 html.lab-fullbleed {
   overflow-x: hidden;
   overflow-y: auto;
@@ -11,7 +81,6 @@ html.lab-fullbleed body {
   padding: 0;
 }
 
-/* Masque la navigation et les marges éditoriales uniquement sur les pages labo / accueil */
 html.lab-fullbleed :is(
   header,
   .header,
@@ -27,7 +96,6 @@ html.lab-fullbleed :is(
   display: none !important;
 }
 
-/* Étire la zone principale sur 100 % de la largeur sans casser le scroll vertical */
 html.lab-fullbleed :is(
   .page,
   .main-frame,
