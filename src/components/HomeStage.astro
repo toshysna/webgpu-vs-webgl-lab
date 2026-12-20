@@ -1,0 +1,215 @@
+---
+import LabEntryLink from './LabEntryLink.astro';
+---
+
+<div class="home-stage">
+  <div class="home-grid-bg" aria-hidden="true"></div>
+
+  <section class="home-hero">
+    <div class="home-kicker">
+      <span class="pulse-dot"></span>
+      <span>BENCHMARKING TEMPS RÉEL · STATIQUE ASTRO + STARLIGHT</span>
+    </div>
+
+    <h1 class="home-title">
+      WebGL2 <span class="vs">vs</span> WebGPU
+    </h1>
+
+    <p class="home-sub">
+      Deux contextes graphiques côte à côte, télémétrie FPS en direct et enveloppe éditoriale légère pour isoler l'overhead moteur.
+    </p>
+
+    <div class="home-actions">
+      <LabEntryLink label="Ouvrir le Dual-Canvas" />
+    </div>
+  </section>
+
+  <section class="home-cards" aria-label="APIs comparées">
+    <article class="api-card api-card--gl">
+      <div class="api-top">
+        <span class="api-tag">GL2</span>
+        <span class="api-spec">OpenGL ES 3.0</span>
+      </div>
+      <h2>WebGL2</h2>
+      <p>Pipeline éprouvé, compatibilité large, idéal comme baseline CPU/driver sur les scènes instanciées.</p>
+    </article>
+
+    <article class="api-card api-card--gpu">
+      <div class="api-top">
+        <span class="api-tag">WGPU</span>
+        <span class="api-spec">Modern GPU API</span>
+      </div>
+      <h2>WebGPU</h2>
+      <p>État explicite, préparation de commandes plus propre et base directe pour compute shaders &amp; profiling fin.</p>
+    </article>
+  </section>
+</div>
+
+<style>
+  .home-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(780px 380px at 12% 0%, rgba(34, 211, 238, 0.16), transparent 62%),
+      radial-gradient(780px 380px at 88% 8%, rgba(245, 158, 11, 0.16), transparent 62%),
+      #060911;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #e2e8f0;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+  }
+
+  .home-grid-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 80% 75% at 50% 25%, #000 35%, transparent 100%);
+  }
+
+  .home-hero,
+  .home-cards {
+    position: relative;
+    z-index: 1;
+  }
+
+  .home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #34d399;
+    box-shadow: 0 0 12px #34d399;
+  }
+
+  .home-title {
+    margin: 1.15rem 0 0.75rem;
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+
+  .home-title .vs {
+    font-size: 0.55em;
+    vertical-align: middle;
+    margin-inline: 0.25rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .home-sub {
+    max-width: 62ch;
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.6;
+    color: #94a3b8;
+  }
+
+  .home-actions {
+    margin-top: 1.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  :global(.home-cta) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1.25rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f8fafc;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(245, 158, 11, 0.24));
+    border: 1px solid rgba(226, 232, 240, 0.32);
+    transition: transform 150ms ease, border-color 150ms ease;
+  }
+
+  :global(.home-cta:hover) {
+    transform: translateY(-2px);
+    border-color: rgba(248, 250, 252, 0.6);
+  }
+
+  .home-cards {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 780px) {
+    .home-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .api-card {
+    padding: 1.15rem 1.25rem;
+    border-radius: 14px;
+    background: rgba(12, 18, 32, 0.82);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .api-card--gl {
+    border-top: 2px solid #22d3ee;
+  }
+
+  .api-card--gpu {
+    border-top: 2px solid #f59e0b;
+  }
+
+  .api-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+  }
+
+  .api-card--gl .api-tag {
+    color: #22d3ee;
+  }
+
+  .api-card--gpu .api-tag {
+    color: #f59e0b;
+  }
+
+  .api-spec {
+    color: #64748b;
+  }
+
+  .api-card h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+  }
+
+  .api-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #94a3b8;
+  }
+</style>
