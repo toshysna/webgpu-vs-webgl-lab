@@ -5,13 +5,17 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 
 const pathname = Astro.url.pathname;
 const isLab = pathname.includes('/lab/dual-canvas');
+const isDocs = !isLab && pathname !== base;
 const docsHref = `${base}guides/getting-started/`;
 const labHref = `${base}lab/dual-canvas/`;
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="site-brand" href={base}>WebGL2 vs WebGPU Lab</a>
+    <a class="site-brand" href={base}>
+      <span class="site-brand__full">WebGL2 vs WebGPU Lab</span>
+      <span class="site-brand__short">WebGL2 / WebGPU</span>
+    </a>
 
     <div class="site-header__right">
       <nav class="site-seg" aria-label="Workspace switcher">
@@ -28,8 +32,9 @@ const labHref = `${base}lab/dual-canvas/`;
         </a>
 
         <a
-          class:list={['site-seg__item', { 'is-active': !isLab && pathname !== base }]}
+          class:list={['site-seg__item', { 'is-active': isDocs }]}
           href={docsHref}
+          aria-current={isDocs ? 'page' : undefined}
         >
           <svg class="site-seg__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5.5 2.5h6l4 4v11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" />
@@ -41,7 +46,9 @@ const labHref = `${base}lab/dual-canvas/`;
         </a>
       </nav>
 
-      <slot />
+      <div class="site-header__slot">
+        <slot />
+      </div>
     </div>
   </div>
 </header>
@@ -60,11 +67,12 @@ const labHref = `${base}lab/dual-canvas/`;
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 0.65rem clamp(1rem, 3vw, 2rem);
+    padding: 0.65rem clamp(0.75rem, 3vw, 2rem);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.6rem 1rem;
     box-sizing: border-box;
   }
 
@@ -72,15 +80,33 @@ const labHref = `${base}lab/dual-canvas/`;
     color: #f4f8fd;
     text-decoration: none;
     font-weight: 750;
-    font-size: 1.2rem;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
     letter-spacing: -0.02em;
     white-space: nowrap;
+    min-width: 0;
+  }
+
+  .site-brand__short {
+    display: none;
   }
 
   .site-header__right {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .site-header__slot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .site-header__slot:empty {
+    display: none;
   }
 
   .site-seg {
@@ -91,6 +117,13 @@ const labHref = `${base}lab/dual-canvas/`;
     border-radius: 0.65rem;
     background: #081322;
     border: 1px solid rgba(148, 179, 214, 0.18);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-seg::-webkit-scrollbar {
+    display: none;
   }
 
   .site-seg__item {
@@ -103,6 +136,8 @@ const labHref = `${base}lab/dual-canvas/`;
     font-weight: 600;
     text-decoration: none;
     color: #9cb5d3;
+    white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease;
   }
 
   .site-seg__item:hover {
@@ -119,5 +154,43 @@ const labHref = `${base}lab/dual-canvas/`;
     width: 0.95rem;
     height: 0.95rem;
     flex: none;
+  }
+
+  @media (max-width: 640px) {
+    .site-header__inner {
+      padding: 0.55rem 0.75rem;
+    }
+
+    .site-header__right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .site-seg {
+      flex: 1 1 auto;
+    }
+
+    .site-seg__item {
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 0.38rem 0.55rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .site-brand__full {
+      display: none;
+    }
+
+    .site-brand__short {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .site-seg__icon {
+      display: none;
+    }
   }
 </style>
