@@ -17,21 +17,24 @@ const {
   affiliationUrl = 'https://scv.univ-lille.fr/',
 } = Astro.props;
 
+const cleanSameAs = [...new Set(sameAs.filter((item) => item && item !== url))];
+
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name,
-  url,
-  sameAs: [url, ...sameAs].filter(Boolean),
-  affiliation: {
-    '@type': 'ResearchOrganization',
-    name: affiliationName,
-    url: affiliationUrl,
-  },
-  subjectOf: {
-    '@type': 'WebSite',
-    name: 'WebGL2 vs WebGPU Lab',
-    url: siteUrl,
+  '@type': 'WebSite',
+  name: 'WebGL2 vs WebGPU Lab',
+  url: siteUrl,
+  author: {
+    '@type': 'Person',
+    '@id': `${url.replace(/\/$/, '')}/#person`,
+    name,
+    url,
+    ...(cleanSameAs.length > 0 ? { sameAs: cleanSameAs } : {}),
+    affiliation: {
+      '@type': 'ResearchOrganization',
+      name: affiliationName,
+      url: affiliationUrl,
+    },
   },
 };
 ---
