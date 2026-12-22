@@ -1,5 +1,5 @@
 /* TEAM */
-Author: Anselme Bartolucci--Caro
+Author: Anselme Bartolucci-Caro
 Site: https://toshysna.dev
 Links: https://linktr.ee/toshysna
 Affiliation: Fédération de recherche Sciences Cultures du Visuel (Université de Lille, CNRS, Centrale Lille)
