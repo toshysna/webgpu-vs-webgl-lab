@@ -88,7 +88,7 @@ html.lab-fullbleed :is(
   .sidebar-pane,
   .right-sidebar-container,
   .right-sidebar,
-  footer,
+  footer.sl-footer,
   .pagination-links
 ) {
   display: none !important;

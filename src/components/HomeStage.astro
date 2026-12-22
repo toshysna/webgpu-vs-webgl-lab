@@ -1,10 +1,12 @@
 ---
 import LabEntryLink from './LabEntryLink.astro';
+import HomeFooter from './HomeFooter.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const docsHref = `${base}guides/getting-started/`;
+const siteUrl = Astro.site ? new URL(base, Astro.site).toString() : base;
 ---
 
 <div class="nm-shell">
@@ -22,12 +24,11 @@ const docsHref = `${base}guides/getting-started/`;
     </div>
   </section>
 
-  <footer class="nm-footer">
-    <div class="nm-container nm-footer-inner">
-      <span>WebGL2 vs WebGPU Lab</span>
-      <span>Astro · Starlight · TypeScript</span>
-    </div>
-  </footer>
+  <HomeFooter
+    authorName="Anselme Bartolucci--Caro"
+    authorUrl=https://linktr.ee/toshysna 
+    federationUrl="https://scv.univ-lille.fr/"
+  />
 </div>
 
 <style>
@@ -139,21 +140,6 @@ const docsHref = `${base}guides/getting-started/`;
   .nm-ghost:hover {
     background: rgba(148, 179, 214, 0.1);
     border-color: rgba(148, 179, 214, 0.42);
-  }
-
-  .nm-footer {
-    border-top: 1px solid rgba(148, 179, 214, 0.12);
-    background: #081424;
-  }
-
-  .nm-footer-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 52px;
-    font-size: 0.82rem;
-    color: #7e9bbd;
   }
 </style>
 
