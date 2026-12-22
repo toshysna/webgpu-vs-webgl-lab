@@ -1,0 +1,67 @@
+---
+interface Props {
+  authorName: string;
+  authorUrl: string;
+  federationUrl?: string;
+}
+
+const {
+  authorName,
+  authorUrl,
+  federationUrl = 'https://scv.univ-lille.fr/',
+} = Astro.props;
+---
+
+<footer class="home-footer" aria-label="Credits">
+  <div class="home-footer__inner">
+    <p class="home-footer__text">
+      This study has been made by{' '}
+      <a class="home-footer__link" href={authorUrl} target="_blank" rel="noopener noreferrer">
+        {authorName}
+      </a>{' '}
+      within the{' '}
+      <a class="home-footer__link" href={federationUrl} target="_blank" rel="noopener noreferrer">
+        Fédération de recherche Sciences Cultures du Visuel
+      </a>{' '}
+      (under the supervision of the University of Lille, CNRS, and Centrale Lille).
+    </p>
+  </div>
+</footer>
+
+<style>
+  .home-footer {
+    width: 100%;
+    border-top: 1px solid rgba(148, 179, 214, 0.14);
+    background: #081322;
+    color: #9cb5d3;
+  }
+
+  .home-footer__inner {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.15rem clamp(0.75rem, 3vw, 2rem);
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .home-footer__text {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .home-footer__link {
+    color: #7db4e8;
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .home-footer__link:hover,
+  .home-footer__link:focus-visible {
+    color: #e6eef8;
+    border-bottom-color: currentColor;
+  }
+</style>

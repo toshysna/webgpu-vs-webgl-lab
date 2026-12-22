@@ -9,6 +9,12 @@ const isDocs = !isLab && pathname !== base;
 const docsHref = `${base}guides/getting-started/`;
 const labHref = `${base}lab/dual-canvas/`;
 ---
+<script is:inline>
+  document.documentElement.dataset.theme = 'dark';
+  try {
+    localStorage.setItem('starlight-theme', 'dark');
+  } catch {}
+</script>
 
 <header class="site-header">
   <div class="site-header__inner">

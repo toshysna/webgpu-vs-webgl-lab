@@ -1,0 +1,7 @@
+/* TEAM */
+Author: Anselme Bartolucci--Caro
+Site: https://linktr.ee/toshysna
+Affiliation: Fédération de recherche Sciences Cultures du Visuel (Université de Lille, CNRS, Centrale Lille)
+
+/* SITE */
+Standards: Astro, Starlight, MDX, WebGL2, WebGPU

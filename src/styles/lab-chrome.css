@@ -149,3 +149,16 @@ html.lab-fullbleed .sl-markdown-content > :first-child {
   background: #091525;
   color: #e6eef8;
 }
+
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Cache le sélecteur de thème dans la barre Starlight si présent */
+starlight-theme-select,
+.sl-theme-select,
+[data-theme-toggle] {
+  display: none !important;
+}

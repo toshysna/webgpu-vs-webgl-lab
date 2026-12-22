@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toshysna.github.io/webgpu-vs-webgl-lab/sitemap-index.xml

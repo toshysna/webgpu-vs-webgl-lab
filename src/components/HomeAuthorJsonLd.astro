@@ -1,0 +1,39 @@
+---
+interface Props {
+  name: string;
+  url: string;
+  siteUrl: string;
+  sameAs?: string[];
+  affiliationName?: string;
+  affiliationUrl?: string;
+}
+
+const {
+  name,
+  url,
+  siteUrl,
+  sameAs = [],
+  affiliationName = 'Fédération de recherche Sciences Cultures du Visuel',
+  affiliationUrl = 'https://scv.univ-lille.fr/',
+} = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  url,
+  sameAs: [url, ...sameAs].filter(Boolean),
+  affiliation: {
+    '@type': 'ResearchOrganization',
+    name: affiliationName,
+    url: affiliationUrl,
+  },
+  subjectOf: {
+    '@type': 'WebSite',
+    name: 'WebGL2 vs WebGPU Lab',
+    url: siteUrl,
+  },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
