@@ -1,13 +1,35 @@
 ---
-title: WebGL2 vs WebGPU Lab
-description: Side-by-side WebGL2 and WebGPU benchmark hub by Anselme Bartolucci-Caro (SCV).
+title: &pageTitle "WebGL2 vs WebGPU Lab — Anselme Bartolucci-Caro"
+description: &pageDescription "WebGL2 vs WebGPU : étude et outils de comparaison d’Anselme Bartolucci-Caro, réalisés en stage à la FR SCV (Université de Lille), à Euracréative, Tourcoing."
 template: splash
 tableOfContents: false
 pagefind: false
+head:
+  - tag: title
+    content: *pageTitle
+  - tag: meta
+    attrs:
+      name: author
+      content: Anselme Bartolucci-Caro
+  - tag: meta
+    attrs:
+      property: og:type
+      content: website
+  - tag: meta
+    attrs:
+      name: twitter:card
+      content: summary
+  - tag: meta
+    attrs:
+      name: twitter:title
+      content: *pageTitle
+  - tag: meta
+    attrs:
+      name: twitter:description
+      content: *pageDescription
 ---
 
 import HomeStage from '../../components/HomeStage.astro';
-import HomeFooter from '../../components/HomeFooter.astro';
 import HomeAuthorJsonLd from '../../components/HomeAuthorJsonLd.astro';
 
 <HomeAuthorJsonLd
@@ -16,8 +38,8 @@ import HomeAuthorJsonLd from '../../components/HomeAuthorJsonLd.astro';
   siteUrl="https://toshysna.github.io/webgpu-vs-webgl-lab/"
   sameAs={[
     "https://linktr.ee/toshysna",
-    "https://www.github.com/toshysna",
-	"https://rive.app/@toshysna/",
+    "https://github.com/toshysna",
+    "https://rive.app/@toshysna/",
   ]}
 />
 

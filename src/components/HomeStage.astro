@@ -1,154 +1,217 @@
 ---
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import LabEntryLink from './LabEntryLink.astro';
 import HomeFooter from './HomeFooter.astro';
+import { decode } from '../engines/model';
+import { Software } from '../engines/software';
+import { camera, frame } from '../lab/camera';
 
-const base = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const docsHref = `${base}guides/getting-started/`;
-const siteUrl = Astro.site ? new URL(base, Astro.site).toString() : base;
+const siteUrl = new URL(base, Astro.site ?? 'https://toshysna.github.io').href;
+const authorName = 'Anselme Bartolucci-Caro';
+const authorUrl = 'https://toshysna.dev';
+const federationUrl = 'https://fr-scv.univ-lille.fr/';
+const title = `WebGL2 vs WebGPU Lab — ${authorName}`;
+// Pour les robots sans JavaScript, reprendre cette description dans le frontmatter de src/content/docs/index.mdx.
+const description = 'WebGL2 vs WebGPU : étude et outils de comparaison d’Anselme Bartolucci-Caro, réalisés en stage à la FR SCV (Université de Lille), à Euracréative, Tourcoing.';
+const page = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': siteUrl + '#page',
+  url: siteUrl,
+  name: title,
+  description,
+  inLanguage: 'en',
+  author: {
+    '@type': 'Person',
+    '@id': authorUrl + '/#person',
+    name: authorName,
+    url: authorUrl,
+    affiliation: {
+      '@type': 'ResearchOrganization',
+      name: 'Fédération de recherche Sciences Cultures du Visuel',
+      alternateName: 'FR SCV',
+      url: federationUrl,
+      location: { '@type': 'Place', name: 'Euracréative, Tourcoing' },
+    },
+  },
+};
+
+// Render the lab's own GLB once at build time. Visitors only load a static WebP.
+const size = 1200;
+const pixels = new Uint8ClampedArray(size * size * 4);
+const surface = {
+  width: size, height: size,
+  getContext: () => ({
+    createImageData: () => ({ data: pixels, width: size, height: size }),
+    putImageData() {},
+  }),
+};
+const model = await readFile('public/models/trefoil.glb');
+const renderer = new Software(surface as unknown as HTMLCanvasElement);
+renderer.load(await decode(Uint8Array.from(model).buffer));
+renderer.draw(frame({ ...camera(), pitch: .15, yaw: .4, roll: .2, zoom: 1.24, y: -.035 }, size, size, 0, false, 0));
+renderer.dispose();
+// Apply the WebGPU accent to just the right half of the mesh, keeping the backdrop intact.
+for (let row = 0; row < size; row++) {
+  for (let x = size / 2; x < size; x++) {
+    const i = 4 * (row * size + x);
+    pixels[i + 1] = .34 * pixels[i + 1] + .66 * pixels[i + 2];
+  }
+}
+const image = await sharp(pixels, { raw: { width: size, height: size, channels: 4 } })
+  .resize(1000).webp({ quality: 90 }).toBuffer();
+const art = 'data:image/webp;base64,' + image.toString('base64');
 ---
 
-<div class="nm-shell">
-  <section class="nm-hero">
-    <div class="nm-container nm-hero-inner">
-      <p class="nm-kicker">GPU Benchmark Directory</p>
-      <h1>Compare WebGL2 and WebGPU side by side.</h1>
-      <p class="nm-lead">
-        Static hub for dual-context frame pacing, DPR sync tests, and engine notes.
-      </p>
-      <div class="nm-hero-actions">
-        <LabEntryLink label="Open Dual-Canvas Lab" />
-        <a class="nm-ghost" href={docsHref}>Read documentation</a>
+<script type="application/ld+json" set:html={JSON.stringify(page).replace(/</g, '\\u003c')} />
+<script is:inline define:vars={{ title, description, authorName }}>
+  document.title = title;
+  for (const [key, value] of Object.entries({
+    author: authorName, description, 'og:title': title, 'og:description': description,
+    'og:type': 'website', 'twitter:title': title, 'twitter:description': description,
+  })) {
+    const attr = key.startsWith('og:') ? 'property' : 'name';
+    let meta = document.head.querySelector(`meta[${attr}="${key}"]`);
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute(attr, key);
+      document.head.append(meta);
+    }
+    meta.content = value;
+  }
+</script>
+
+<div class="nm-shell" lang="en">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="layout">
+      <div class="copy">
+        <p class="kicker">
+          <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M0 10h6l3-8 5 14 4-10 2 4h6"/>
+          </svg>
+          GPU Benchmark Directory
+        </p>
+        <h1 id="home-title">Compare <span>WebGL2</span><br/> and <span>WebGPU</span><br/> side by side.</h1>
+        <p class="lead">Static hub for dual-context frame pacing, DPR sync tests, and engine notes.</p>
+        <div class="actions">
+          <LabEntryLink label="Open Dual-Canvas Lab" />
+          <a class="docs" href={docsHref}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+            </svg>
+            Read documentation
+          </a>
+        </div>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="floor"></div>
+        <svg viewBox="0 0 500 460" fill="none" class="guides">
+          <g stroke="currentColor">
+            <circle cx="250" cy="230" r="209" stroke-dasharray="2 7"/>
+            <path d="M20 38V20H38M462 20h18v18M20 422v18h18M462 440h18v-18"/>
+            <path d="M12 230h20m436 0h20M22 220v20m456-20v20"/>
+          </g>
+          {Array.from({ length: 92 }, (_, i) => {
+            const a = i * 2.4, r = 134 + (i * 73 % 104);
+            return <circle cx={250 + r*Math.cos(a)} cy={230 + .88*r*Math.sin(a)}
+              r={i%8 ? .85 : 1.7} fill={i%2 ? '#8bbfff' : '#74f5ff'} opacity={.35 + i%5*.13}/>;
+          })}
+        </svg>
+        <img src={art} width="1000" height="1000" alt="" fetchpriority="high" />
+        <div class="split"></div>
       </div>
     </div>
   </section>
-
-  <HomeFooter
-    authorName="Anselme Bartolucci-Caro"
-    authorUrl="https://toshysna.dev"
-    federationUrl="https://fr-scv.univ-lille.fr/"
-  />
+  <HomeFooter {authorName} {authorUrl} {federationUrl} />
 </div>
 
 <style>
+  /* Match the viewer header and keep these Starlight overrides local to the homepage. */
+  :global(html:has(.nm-shell)) { --sl-nav-height:64px; }
+  :global(html:has(.nm-shell) header.header) {
+    display:grid; align-items:center; height:var(--sl-nav-height); padding:0; background:#0b192c;
+  }
+  :global(html:has(.nm-shell) :is(main > .content-panel:first-child, footer.sl-flex, .right-sidebar-container)) {
+    display:none !important;
+  }
+  :global(html:has(.nm-shell) :is(main,.main-pane,.content-panel,.sl-container,.sl-markdown-content)) {
+    width:100%; max-width:none; min-width:0; margin:0; padding:0; border:0;
+  }
+  :global(html:has(.nm-shell) .main-frame) { padding-top:var(--sl-nav-height); }
+  @media(max-width:760px) {
+    :global(html:has(.nm-shell)) { --sl-nav-height:54px; }
+  }
   .nm-shell {
-    min-height: calc(100dvh - 59px);
-    display: flex;
-    flex-direction: column;
-    color: #e6eef8;
-    background: linear-gradient(180deg, #0b192c 0%, #091525 100%);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --edge: clamp(1.25rem, 3vw, 2rem);
+    display:flex; flex-direction:column; min-height:calc(100svh - var(--sl-nav-height, 64px));
+    margin:0; color:#f2f7ff; background:#091525; font-family:var(--sl-font, system-ui);
   }
-
-  .nm-container {
-    width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
-    box-sizing: border-box;
+  .hero {
+    display:grid; align-items:center; flex:1; margin:0; overflow:hidden;
+    background:radial-gradient(ellipse at 74% 48%, #13365c 0%, #0c2039 28%, transparent 62%);
   }
-
-  .nm-hero {
-    flex: 1 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(3rem, 9vh, 6.5rem) 0;
-    background: #0d1e35;
-    border-bottom: 1px solid rgba(148, 179, 214, 0.12);
+  .layout {
+    width:100%; max-width:1280px; box-sizing:border-box; margin:auto;
+    padding:clamp(2rem,6vh,5rem) var(--edge);
+    display:grid; align-items:center; grid-template-columns:1.04fr 1fr; gap:2%;
   }
-
-  .nm-hero-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+  .copy { position:relative; z-index:1; }
+  .kicker {
+    display:flex; align-items:center; gap:12px; margin:0 0 1.45rem;
+    color:#99c6ff; font:600 .79rem/1.35 var(--sl-font-mono,monospace);
+    text-transform:uppercase; letter-spacing:.12em;
   }
-
-  .nm-kicker {
-    margin: 0 0 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8aa8c9;
+  .hero h1 {
+    margin:0; color:#f2f7ff; font:750 clamp(2.6rem,5vw,4.35rem)/1.07 var(--sl-font,system-ui);
+    letter-spacing:-.052em;
   }
-
-  .nm-hero h1 {
-    margin: 0;
-    font-size: clamp(2.4rem, 5.6vw, 4.35rem);
-    line-height: 1.06;
-    letter-spacing: -0.03em;
-    font-weight: 750;
-    color: #f4f8fd;
-    max-width: 17ch;
+  h1 span:first-of-type { color:#78afff; }
+  h1 span:last-of-type { color:#60dce2; }
+  .lead { max-width:43ch; margin:1.45rem 0 0; color:#b3c5dc; font-size:clamp(1rem,1.4vw,1.16rem); line-height:1.65; }
+  .actions { margin:2rem 0 0; display:flex; flex-wrap:wrap; gap:.75rem; }
+  .actions :global(.dir-cta), .actions .docs {
+    display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+    margin:0; padding:.82rem 1.14rem; min-height:48px; border:1px solid #37516e;
+    border-radius:9px; color:#deebfc; background:#0f2036; text-decoration:none;
+    font:600 .94rem/1.35 var(--sl-font,system-ui); transition:background .16s, border-color .16s;
   }
-
-  .nm-lead {
-    margin: 1.35rem 0 0;
-    max-width: 52ch;
-    font-size: clamp(1.02rem, 1.5vw, 1.2rem);
-    line-height: 1.65;
-    color: #b4c7de;
+  .actions :global(.dir-cta) { color:#06152a; background:#8cc2ff; border-color:#acd4ff; }
+  .actions :global(.dir-cta:hover) { color:#06152a; background:#aed6ff; }
+  .actions :global(.dir-cta span:last-child) { font-size:1.28rem; line-height:1; }
+  .actions .docs:hover { background:#182f4b; border-color:#6384aa; }
+  .actions :global(a:focus-visible) { outline:3px solid #6be6f5; outline-offset:4px; }
+  .visual { position:relative; isolation:isolate; aspect-ratio:500/460; margin:0; pointer-events:none; }
+  .visual > * { position:absolute; margin:0; }
+  .guides { inset:0; width:100%; height:100%; color:#5285b7; }
+  .floor {
+    inset:63% -30% -15%;
+    background:linear-gradient(#679de53d 1px,transparent 1px),linear-gradient(90deg,#679de53d 1px,transparent 1px);
+    background-size:48px 32px; transform:perspective(240px) rotateX(58deg);
+    mask-image:radial-gradient(ellipse closest-side,black,transparent);
   }
-
-  .nm-hero-actions {
-    margin-top: 2.15rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.85rem;
-    align-items: center;
+  .visual img { width:94%; height:auto; left:3%; top:50%; transform:translateY(-50%); filter:drop-shadow(0 20px 18px #020b1a99); }
+  .split { top:3%; bottom:3%; left:50%; width:1px; background:#b7eaffad; box-shadow:0 0 10px #60dce2; }
+  .split::before,.split::after { content:''; position:absolute; left:-3px; width:7px; height:7px; background:#addefe; transform:rotate(45deg); }
+  .split::after { bottom:0; }
+  @media(max-width:1020px) {
+    .actions { gap:.6rem; }
+    .actions :global(.dir-cta), .actions .docs { padding-inline:.8rem; font-size:.86rem; }
   }
-
-  :global(.nm-shell .dir-cta) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.82rem 1.45rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 650;
-    font-size: 0.98rem;
-    color: #071322 !important;
-    background: #7db4e8 !important;
-    border: 1px solid rgba(186, 216, 245, 0.4);
-    transition: background-color 140ms ease, transform 140ms ease;
+  @media(max-width:880px) {
+    .layout { padding-block:2rem; grid-template-columns:1fr; text-align:center; gap:1.7rem; }
+    .actions,.kicker { justify-content:center; }
+    .lead { margin-inline:auto; }
+    .hero h1 { font-size:clamp(1.85rem,9vw,3.8rem); }
+    .visual { width:min(100%,405px); justify-self:center; }
+    .kicker { font-size:.72rem; margin-bottom:1rem; }
+    .lead,.actions { margin-top:1.2rem; }
+    .hero { background:radial-gradient(ellipse at 50% 74%,#13365c,transparent 55%); }
   }
-
-  :global(.nm-shell .dir-cta:hover) {
-    color: #050f1c !important;
-    background: #93c3f0 !important;
-    transform: translateY(-1px);
-  }
-
-  .nm-ghost {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.82rem 1.35rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.98rem;
-    color: #d8e5f3;
-    background: rgba(9, 21, 37, 0.55);
-    border: 1px solid rgba(148, 179, 214, 0.26);
-    transition: background-color 140ms ease, border-color 140ms ease;
-  }
-
-  .nm-ghost:hover {
-    background: rgba(148, 179, 214, 0.1);
-    border-color: rgba(148, 179, 214, 0.42);
+  @media(max-width:490px) {
+    .actions { display:grid; justify-content:stretch; max-width:21rem; margin-inline:auto; }
+    .actions :global(.dir-cta), .actions .docs { font-size:.95rem; }
   }
 </style>
-
-<script is:inline>
-  document.documentElement.classList.add('lab-fullbleed');
-</script>
-
-<script>
-  document.addEventListener('astro:before-swap', () => {
-    document.documentElement.classList.remove('lab-fullbleed');
-  });
-</script>

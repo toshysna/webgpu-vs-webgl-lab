@@ -4,64 +4,64 @@ interface Props {
   authorUrl: string;
   federationUrl?: string;
 }
-
-const {
-  authorName,
-  authorUrl,
-  federationUrl = 'https://fr-scv.univ-lille.fr/',
-} = Astro.props;
+const { authorName, authorUrl, federationUrl = 'https://fr-scv.univ-lille.fr/' } = Astro.props;
 ---
-
-<footer class="home-footer" aria-label="Credits">
-  <div class="home-footer__inner">
-    <p class="home-footer__text">
-      This study has been made by{' '}
-      <a class="home-footer__link" href={authorUrl} target="_blank" rel="noopener noreferrer">
+<footer class="credits" aria-label="Research credits">
+  <div class="inner">
+    <div class="author">
+      <p class="label">Study and tools by</p>
+      <a href={authorUrl} target="_blank" rel="author noopener noreferrer">
         {authorName}
-      </a>{' '}
-      within the{' '}
-      <a class="home-footer__link" href={federationUrl} target="_blank" rel="noopener noreferrer">
-        Fédération de recherche Sciences Cultures du Visuel
-      </a>{' '}
-      (under the supervision of the University of Lille, CNRS, and Centrale Lille).
-    </p>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M4 16 16 4M5 4h11v11"/>
+        </svg>
+      </a>
+    </div>
+    <div class="host">
+      <p class="label">Research internship <span>·</span> Euracréative, Tourcoing</p>
+      <a href={federationUrl} lang="fr" target="_blank" rel="noopener noreferrer">
+        Fédération de recherche Sciences Cultures du Visuel (FR SCV)
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M4 16 16 4M5 4h11v11"/>
+        </svg>
+      </a>
+      <p class="institutions">Under the supervision of the University of Lille, CNRS and Centrale Lille.</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  .home-footer {
-    width: 100%;
-    border-top: 1px solid rgba(148, 179, 214, 0.14);
-    background: #081322;
-    color: #9cb5d3;
+  .credits { margin:0; background:#081322; border-top:1px solid #263951; color:#aabed6; }
+  .inner {
+    width:100%; max-width:1280px; margin:auto; box-sizing:border-box;
+    display:grid; grid-template-columns:42% 1fr; align-items:center;
+    padding:clamp(1.55rem,4vh,2.6rem) var(--edge, 2rem);
   }
-
-  .home-footer__inner {
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 1.15rem clamp(0.75rem, 3vw, 2rem);
-    box-sizing: border-box;
-    text-align: center;
+  .author { padding-right:1rem; }
+  .host { margin:0; padding-left:clamp(1.5rem,4vw,4rem); border-left:1px solid #2a405a; }
+  .credits .label {
+    color:#91bfff; font:600 .74rem/1.6 var(--sl-font-mono,monospace);
+    letter-spacing:.105em; text-transform:uppercase; margin:0 0 .45rem;
   }
-
-  .home-footer__text {
-    margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.6;
+  .host .label { color:#6ad7dc; }
+  .label span { margin:0 .25em; }
+  .credits .inner a {
+    display:inline; margin:0; font-size:1.02rem; line-height:1.45; color:#e4effe; font-weight:600;
+    text-decoration:none; text-underline-offset:.2em;
   }
-
-  .home-footer__link {
-    color: #7db4e8;
-    text-decoration: none;
-    font-weight: 600;
-    border-bottom: 1px solid transparent;
-    transition: color 0.15s ease, border-color 0.15s ease;
+  .credits .author a {
+    color:#f5f9ff; font-size:clamp(1.32rem,2.18vw,1.85rem); font-weight:700; letter-spacing:-.035em;
   }
-
-  .home-footer__link:hover,
-  .home-footer__link:focus-visible {
-    color: #e6eef8;
-    border-bottom-color: currentColor;
+  .credits svg { width:.85em; height:.85em; display:inline; margin-left:.15em; color:#86bdff; vertical-align:baseline; }
+  .host svg { color:#6ad7dc; }
+  .credits .inner a:hover,.credits .inner a:focus-visible { text-decoration:underline; color:#abdaff; }
+  .credits .inner a:focus-visible { outline:2px solid #78ccfb; outline-offset:5px; }
+  .institutions { margin:.3rem 0 0; color:#a4b8d1; font-size:.88rem; line-height:1.55; }
+  @media(max-width:880px) {
+    .inner { grid-template-columns:1fr; text-align:center; gap:1.35rem; }
+    .author { padding:0; }
+    .host { padding:1.35rem 0 0; border:0; border-top:1px solid #263951; }
+    .credits .label { font-size:.69rem; letter-spacing:.07em; }
+    .credits .author a { font-size:clamp(1.12rem,5.2vw,1.5rem); }
   }
 </style>
