@@ -1,0 +1,31 @@
+---
+const icons = {
+  box: 'M12 2 21 7 21 17 12 22 3 17 3 7ZM3 7l9 5 9-5M12 12v10',
+  down: 'm6 9 6 6 6-6',
+  upload:'M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  solid:'M12 2 21 7 21 17 12 22 3 17 3 7Z M3 7l9 5 9-5M12 12v10',
+  wire:'M12 2 21 7 21 17 12 22 3 17 3 7Z M3 7l9 5 9-5M12 12v10 M12 2v10 M3 17l9-5 9 5',
+  sliders:'M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zM13 10v4h4v-4zM8 17v4h4v-4z',
+  full:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
+  shrink:'M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5',
+  expand:'M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5',
+  reduce:'M20 10h-6V4m0 6 6.5-6.5M4 14h6v6m0-6-6.5 6.5',
+  stack:'m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+  link:'M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3a4.25 4.25 0 0 0 0-6M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3a4.25 4.25 0 0 0 0 6',
+  unlink:'M5 12l-1 1a5 5 0 0 0 7 7l1-1M19 12l1-1a5 5 0 0 0-7-7l-1 1M3 3l18 18',
+  pause:'M6 4h4v16H6zM14 4h4v16h-4z', play:'M6 3.5 20 12 6 20.5Z',
+  plus:'M4 12h16M12 4v16',minus:'M4 12h16',
+  reset:'M3 4v6h6M3.3 10a9 9 0 1 1 .8 6',
+  close:'M6 6l12 12M18 6 6 18',
+  check:'m4 12 5 5L20 6',
+  chart:'M2 12h5l3-8 4 16 3-8h5',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  orbit:'M2 13h2m16 0h2M12 3v3M5 6h14a1 1 0 0 1 1 1v11H4V7a1 1 0 0 1 1-1ZM9 11v2m6-2v2',
+  wave:'M2 12q5-13 10 0t10 0M2 17q5-13 10 0t10 0M2 7q5-13 10 0t10 0',
+  grid:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+  knot:'M12 16C6 16 4 2 12 2s6 14 0 14Zm-4-7C1 10-1 21 7 21s14-13 9-13c-5 0-2 13 3 13s4-12-11-12Z'
+};
+interface Props {name:keyof typeof icons}
+const {name}=Astro.props;
+---
+<svg aria-hidden="true" class={name} width="20" height="20" viewBox="0 0 24 24" fill={['pause','play'].includes(name)?'currentColor':'none'} stroke="currentColor" stroke-width={['pause','play'].includes(name)?'1':'1.8'} stroke-linecap="round" stroke-linejoin="round"><path d={icons[name]} /></svg>

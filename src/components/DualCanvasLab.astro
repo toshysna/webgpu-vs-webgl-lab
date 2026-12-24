@@ -1,427 +1,122 @@
 ---
-interface Props {
-  modelPath?: string;
-}
-const { modelPath = 'models/scene.glb' } = Astro.props;
-const assetBaseUrl = import.meta.env.BASE_URL;
-const base = assetBaseUrl.endsWith('/') ? assetBaseUrl : `${assetBaseUrl}/`;
-const docsHref = `${base}guides/getting-started/`;
+import Icon from './LabIcon.astro';
+import '../styles/viewers.css';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+const samples=[
+  ['trefoil','Nœud torique','knot','112 896 triangles'],
+  ['orbit','Robot Orbit','orbit','20 pièces'],
+  ['wave','Onde de cuivre','wave','163 840 triangles'],
+  ['matrix','Matrice 5 × 5 × 5','grid','125 objets']
+] as const;
 ---
-
-<div class="lab-shell" data-asset-base={assetBaseUrl} data-model-path={modelPath}>
-  <div class="lab-toolbar">
-    <div class="lab-brand">
-      <span class="lab-title">GPU Benchmark Lab</span>
-      <span class="lab-badge">Dual-Context</span>
-    </div>
-
-    <div class="lab-actions">
-      <div class="lab-seg" role="group" aria-label="Workspace switcher">
-        <a class="lab-seg-item is-active" href={`${base}lab/dual-canvas/`} aria-current="page">
-          <span>Dual-Canvas</span>
-        </a>
-        <a class="lab-seg-item" href={docsHref}>
-          <span>Docs</span>
-        </a>
+<div class="bench" data-path={base+"models/"} lang="fr">
+  <div class="tools">
+    <div class="files">
+      <button id="choose" aria-controls="library" aria-expanded="false"><Icon name="box"/><span>Nœud torique</span><Icon name="down"/></button>
+      <div id="library" class="popover" hidden>
+        <div class="subheading">Modèles de test</div>
+        {samples.map(([slug,name,icon,info])=><button data-slug={slug} data-name={name} aria-pressed={slug==='trefoil'}><Icon name={icon}/><span>{name}<small>{info}</small></span><Icon name="check"/></button>)}
       </div>
-      <button type="button" class="lab-btn" data-action="sync-res">
-        Resync DPR
-      </button>
-      <button type="button" class="lab-btn lab-btn--primary" data-action="fullscreen">
-        Fullscreen
-      </button>
+      <button id="import" title="Importer un modèle GLB local" aria-label="Importer un GLB"><Icon name="upload"/><span>Importer <span class="extension">.glb</span></span></button>
+      <input type="file" id="file" hidden accept=".glb,model/gltf-binary" />
+    </div>
+    <div class="modes" role="group" aria-label="Mode de rendu">
+      <button data-mode="1" aria-pressed="false"><Icon name="solid"/>Solide</button>
+      <button data-mode="2" aria-pressed="false"><Icon name="wire"/>Filaire</button>
+      <button data-mode="0" aria-pressed="true"><i></i>PBR</button>
+    </div>
+    <div class="extras">
+      <div class="cadence" title="Cadence commune aux deux vues"><Icon name="chart"/><strong id="rate">— FPS</strong><span id="ft">— ms</span></div>
+      <button id="settings" aria-label="Réglages" aria-expanded="false" aria-controls="options"><Icon name="sliders"/><span>Réglages</span></button>
+      <b></b>
+      <button id="full" aria-label="Plein écran" title="Plein écran" aria-pressed="false"><Icon name="full"/><Icon name="shrink"/></button>
+      <div class="popover" id="options" hidden>
+        <div class="heading">Réglages<button aria-label="Fermer les réglages"><Icon name="close"/></button></div>
+        <label>Vitesse de rotation <output id="tempo">1×</output></label>
+        <input aria-label="Vitesse de rotation" id="speed" type="range" min="0.25" max="3" step="0.25" value="1"/>
+        <label>Résolution (DPR)<select id="dpr"><option value="0">Auto</option><option>0.5</option><option>1</option><option>1.5</option><option>2</option></select></label>
+        <small id="dpr-limit" hidden>Résolution plafonnée pour les deux vues. Le DPR effectif apparaît sur chaque scène.</small>
+        <label>Grille au sol<input type="checkbox" id="grid" checked/></label>
+        <label>Mesures en direct<input type="checkbox" id="metrics" checked/></label>
+        <details id="details"><summary>Mesures détaillées</summary>
+          <div class="measurements"></div>
+          <small>La cadence est commune. Les courbes partagent la même échelle de temps CPU. Le coût CPU inclut la simulation WebGL2 ou l’encodage du calcul WebGPU, sans attendre la fin du travail GPU.</small>
+          <small>« CPU → GPU » compte les octets de données dynamiques soumis à chaque image, hors initialisation. « Commandes » compte les appels de dessin directs et les exécutions de bundles. Le nombre de dessins internes reste inchangé.</small>
+          <small id="preview-note" hidden>En aperçu CPU, les mesures concernent uniquement le rendu logiciel. Pour mesurer une API disponible seule, agrandis sa vue.</small>
+          <button class="action" id="export"><Icon name="download"/>Exporter les mesures CSV</button>
+        </details>
+        <small>Glisser pour orienter · Molette pour zoomer · Maj + glisser pour déplacer · Espace pour suspendre la rotation</small>
+      </div>
     </div>
   </div>
-
-  <div class="lab-grid">
-    <section class="panel panel--gl">
-      <header class="panel-head">
-        <div class="panel-identity">
-          <span class="chip chip--gl">GL2</span>
-          <strong>WebGL2</strong>
+  <div class="bench-tools">
+    <div class="particles-group">
+      <label class="switch-label" title="Activer la simulation dans les deux vues">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          {[[12,3,1.8],[5,7,2.4],[19,7,1.6],[12,12,3.3],[4,16,1.6],[19,16,2.4],[12,21,1.8]].map(([cx,cy,r])=><circle cx={cx} cy={cy} r={r}/>)}
+        </svg>
+        Particules<input type="checkbox" id="particles" role="switch" autocomplete="off"/>
+      </label>
+      <div class="particle-options">
+        <div class="physics" role="group" aria-label="Physique des particules">
+          <button data-physics="1" aria-pressed="false" title="Comparer le calcul de gravité entre particules">N-corps</button>
+          <button data-physics="0" aria-pressed="false" title="Comparer le transfert des positions à chaque image">Explosion</button>
         </div>
-        <div class="panel-telemetry">
-          <span class="metric" data-fps="webgl2">-- FPS</span>
-          <span class="status" data-status="webgl2">Init</span>
-        </div>
-      </header>
-      <div class="canvas-wrap">
-        <canvas data-canvas="webgl2"></canvas>
-        <div class="corner-tag">OpenGL ES 3.0</div>
+        <select id="count" aria-label="Nombre de particules">
+          {[250,500,1000,2000,5000,20000,100000,500000,1000000].map(n=><option value={n} selected={n===1000}>{n.toLocaleString('fr-FR')}</option>)}
+        </select>
+        <button id="restart" title="Relancer la simulation" aria-label="Relancer la simulation"><Icon name="reset"/></button>
       </div>
-    </section>
-
-    <section class="panel panel--gpu">
-      <header class="panel-head">
-        <div class="panel-identity">
-          <span class="chip chip--gpu">WGPU</span>
-          <strong>WebGPU</strong>
+    </div>
+    <span id="difference" hidden></span>
+    <div class="bundle-group">
+      <button id="many" title="Charger la matrice pour tester les commandes de dessin" aria-pressed="false"><Icon name="grid"/>125 objets</button>
+      <b></b>
+      <label class="switch-label" id="bundle-label" title="Réutiliser les commandes de dessin dans WebGPU">
+        Render Bundle<input type="checkbox" role="switch" id="bundle" aria-label="Render Bundle WebGPU" checked disabled autocomplete="off"/>
+      </label>
+    </div>
+  </div>
+  <div class="views">
+    {['WebGL2','WebGPU'].map((api,i)=>(
+      <section class="view" aria-label={api}>
+        <div class="stage">
+          <div class="floor"><div></div></div><div class="shadow"></div>
+          <canvas class="scene" aria-label={'Modèle 3D '+api} tabindex="0"></canvas>
+          <div class="identity"><Icon name={i?'stack':'box'}/><strong>{api}</strong><span class="state">Initialisation</span></div>
+          <div class="execution" hidden></div>
+          <button class="expand-view" aria-label={'Agrandir '+api} title={'Agrandir '+api} aria-pressed="false"><Icon name="expand"/><Icon name="reduce"/></button>
+          <canvas class="axis" width="172" height="156" aria-hidden="true"></canvas>
+          <div class="resolution"></div>
         </div>
-        <div class="panel-telemetry">
-          <span class="metric" data-fps="webgpu">-- FPS</span>
-          <span class="status" data-status="webgpu">Init</span>
+        <div class="stats">
+          <div class="cpu-block">
+            <div class="main-cost"><span>Coût CPU</span><div><strong class="cpu">—</strong> ms</div></div>
+            <canvas class="graph" width="280" height="82" aria-label="Historique du coût CPU par image"></canvas>
+          </div>
+          <div class="reading tail" title="95 % des temps CPU récents sont inférieurs ou égaux à cette valeur"><span>P95 CPU</span><div><strong class="p95">—</strong><small> ms</small></div></div>
+          <div class="reading transfer" title="Données dynamiques envoyées au GPU par image, hors initialisation"><span>CPU → GPU</span><div><strong class="bytes">—</strong></div></div>
+          <div class="reading commands" title="Appels directs de dessin et exécutions de bundles par image"><span>Commandes</span><div><strong class="calls">—</strong></div></div>
+          <div class="reading geometry"><span>Triangles</span><div><strong class="tri">—</strong></div></div>
         </div>
-      </header>
-      <div class="canvas-wrap">
-        <canvas data-canvas="webgpu"></canvas>
-        <div class="corner-tag">Dawn / Tint</div>
-      </div>
-    </section>
+      </section>
+    ))}
+    <button id="link" aria-label="Synchroniser les caméras" aria-pressed="true" title="Dissocier les caméras"><Icon name="link"/><Icon name="unlink"/></button>
+    <div class="dock">
+      <button id="spin" aria-pressed="true" aria-label="Suspendre la rotation" title="Suspendre la rotation (Espace)"><Icon name="pause"/><Icon name="play"/><span>Rotation</span></button>
+      <b></b>
+      <button id="minus" aria-label="Dézoomer" title="Dézoomer"><Icon name="minus"/></button>
+      <button id="zoom" title="Zoom à 100 %">100 %</button>
+      <button id="plus" aria-label="Zoomer" title="Zoomer"><Icon name="plus"/></button>
+      <b></b>
+      <button id="reset" title="Réinitialiser la vue" aria-label="Réinitialiser la vue"><Icon name="reset"/></button>
+    </div>
+    <div class="notice" role="status" hidden></div>
+    <div class="drop" hidden><Icon name="upload"/>Déposer le fichier GLB</div>
   </div>
 </div>
-
-<style>
-  :global(.lab-page-root) {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .lab-shell {
-    --bg-void: #091525;
-    --bg-panel: #0e2038;
-    --bg-elevated: rgba(11, 25, 44, 0.92);
-    --border-subtle: rgba(148, 179, 214, 0.15);
-    --border-strong: rgba(148, 179, 214, 0.32);
-    --text-main: #e6eef8;
-    --text-muted: #9cb5d3;
-    --accent-gl: #7db4e8;
-    --accent-gpu: #9cc4ea;
-    --radius-lg: 10px;
-    --radius-md: 8px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.85rem;
-    min-height: calc(100dvh - 1rem);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(180deg, #0b192c 0%, #091525 100%);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  .lab-shell:fullscreen {
-    width: 100vw;
-    height: 100vh;
-    min-height: 100vh;
-    border-radius: 0;
-    border: none;
-    padding: 0.9rem;
-  }
-
-  .lab-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.6rem 0.85rem;
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .lab-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  .lab-title {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #f4f8fd;
-  }
-
-  .lab-badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.16rem 0.52rem;
-    border-radius: 5px;
-    color: #c8ddf3;
-    background: rgba(125, 180, 232, 0.12);
-    border: 1px solid rgba(125, 180, 232, 0.22);
-  }
-
-  .lab-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .lab-seg-item {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.36rem 0.72rem;
-    border-radius: 0.48rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-decoration: none;
-    color: #9cb5d3;
-  }
-
-  .lab-seg-item.is-active {
-    color: #071322;
-    background: #7db4e8;
-  }
-
-  .lab-btn {
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.44rem 0.78rem;
-    border-radius: 7px;
-    color: #d8e5f3;
-    background: transparent;
-    border: 1px solid rgba(148, 179, 214, 0.24);
-    transition: border-color 140ms ease, background 140ms ease;
-  }
-
-  .lab-btn:hover {
-    border-color: var(--border-strong);
-    background: rgba(148, 179, 214, 0.08);
-  }
-
-  .lab-btn--primary {
-    color: #071322;
-    background: #7db4e8;
-    border-color: rgba(186, 216, 245, 0.35);
-  }
-
-  .lab-btn--primary:hover {
-    color: #050f1c;
-    background: #93c3f0;
-  }
-
-  .lab-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-    flex: 1 1 auto;
-    min-height: clamp(460px, 76dvh, 960px);
-  }
-
-  .lab-shell:fullscreen .lab-grid {
-    min-height: 0;
-    height: auto;
-  }
-
-  @media (max-width: 960px) {
-    .lab-grid {
-      grid-template-columns: 1fr;
-      min-height: 0;
-    }
-  }
-
-  .panel {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .panel--gl:hover,
-  .panel--gpu:hover {
-    border-color: rgba(148, 179, 214, 0.32);
-  }
-
-  .panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.65rem 0.9rem;
-    background: #0b192c;
-    border-bottom: 1px solid var(--border-subtle);
-    flex-shrink: 0;
-  }
-
-  .panel-identity {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.9rem;
-  }
-
-  .chip {
-    font-family: var(--sl-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 0.16rem 0.48rem;
-    border-radius: 5px;
-  }
-
-  .chip--gl {
-    color: #9cc4ea;
-    background: rgba(125, 180, 232, 0.14);
-    border: 1px solid rgba(125, 180, 232, 0.28);
-  }
-
-  .chip--gpu {
-    color: #c8ddf3;
-    background: rgba(156, 196, 234, 0.12);
-    border: 1px solid rgba(156, 196, 234, 0.25);
-  }
-
-  .panel-telemetry {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--sl-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-    font-size: 0.76rem;
-  }
-
-  .metric {
-    color: var(--text-main);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .status {
-    padding: 0.16rem 0.52rem;
-    border-radius: 999px;
-    background: rgba(125, 180, 232, 0.14);
-    color: #d8e5f3;
-    border: 1px solid rgba(125, 180, 232, 0.28);
-  }
-
-  .canvas-wrap {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 320px;
-    background: #06101d;
-  }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .corner-tag {
-    position: absolute;
-    left: 0.75rem;
-    bottom: 0.75rem;
-    pointer-events: none;
-    font-family: var(--sl-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-    font-size: 0.7rem;
-    color: #b1c4da;
-    padding: 0.25rem 0.55rem;
-    border-radius: 6px;
-    background: rgba(9, 21, 37, 0.82);
-    border: 1px solid rgba(148, 179, 214, 0.2);
-  }
-</style>
-
-<script is:inline>
-  document.documentElement.classList.add('lab-fullbleed');
-</script>
-
 <script>
-  import { WebGL2Engine } from '../engines/webgl/WebGL2Engine';
-  import { WebGPUEngine } from '../engines/webgpu/WebGPUEngine';
-
-  document.addEventListener('astro:before-swap', () => {
-    document.documentElement.classList.remove('lab-fullbleed');
-  });
-
-  const shell = document.querySelector<HTMLElement>('.lab-shell');
-  if (shell) {
-    const assetBase = shell.dataset.assetBase ?? '/';
-    const glCanvas = shell.querySelector<HTMLCanvasElement>('[data-canvas="webgl2"]');
-    const gpuCanvas = shell.querySelector<HTMLCanvasElement>('[data-canvas="webgpu"]');
-    const glStatus = shell.querySelector<HTMLElement>('[data-status="webgl2"]');
-    const gpuStatus = shell.querySelector<HTMLElement>('[data-status="webgpu"]');
-    const glFps = shell.querySelector<HTMLElement>('[data-fps="webgl2"]');
-    const gpuFps = shell.querySelector<HTMLElement>('[data-fps="webgpu"]');
-    const fsBtn = shell.querySelector<HTMLButtonElement>('[data-action="fullscreen"]');
-    const syncBtn = shell.querySelector<HTMLButtonElement>('[data-action="sync-res"]');
-
-    const glEngine = new WebGL2Engine();
-    const gpuEngine = new WebGPUEngine();
-
-    let glReady = false;
-    let gpuReady = false;
-
-    const syncSizes = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (glCanvas && glReady) {
-        glEngine.resize(glCanvas.clientWidth, glCanvas.clientHeight, dpr);
-      }
-      if (gpuCanvas && gpuReady) {
-        gpuEngine.resize(gpuCanvas.clientWidth, gpuCanvas.clientHeight, dpr);
-      }
-    };
-
-    fsBtn?.addEventListener('click', async () => {
-      if (!document.fullscreenElement) {
-        await shell.requestFullscreen?.();
-      } else {
-        await document.exitFullscreen?.();
-      }
-      requestAnimationFrame(syncSizes);
-    });
-
-    syncBtn?.addEventListener('click', () => {
-      syncSizes();
-    });
-
-    (async () => {
-      if (glCanvas) {
-        try {
-          await glEngine.init(glCanvas, assetBase);
-          glReady = true;
-          if (glStatus) glStatus.textContent = 'Active';
-        } catch (err) {
-          if (glStatus) glStatus.textContent = (err as Error).message;
-        }
-      }
-
-      if (gpuCanvas) {
-        try {
-          await gpuEngine.init(gpuCanvas, assetBase);
-          gpuReady = true;
-          if (gpuStatus) gpuStatus.textContent = 'Active';
-        } catch (err) {
-          if (gpuStatus) gpuStatus.textContent = (err as Error).message;
-        }
-      }
-
-      syncSizes();
-      requestAnimationFrame(syncSizes);
-
-      const ro = new ResizeObserver(syncSizes);
-      if (glCanvas) ro.observe(glCanvas);
-      if (gpuCanvas) ro.observe(gpuCanvas);
-
-      let lastTime = performance.now();
-      let frames = 0;
-      let accum = 0;
-
-      const tick = (now: number) => {
-        const dt = now - lastTime;
-        lastTime = now;
-        frames += 1;
-        accum += dt;
-
-        if (glReady) glEngine.render(now);
-        if (gpuReady) gpuEngine.render(now);
-
-        if (accum >= 400) {
-          const fps = Math.round((frames * 1000) / accum);
-          if (glReady && glFps) glFps.textContent = `${fps} FPS`;
-          if (gpuReady && gpuFps) gpuFps.textContent = `${fps} FPS`;
-          frames = 0;
-          accum = 0;
-        }
-
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    })();
-  }
+  import {startLab} from '../lab/controller';
+  const root=document.querySelector<HTMLElement>('.bench');
+  if(root) startLab(root);
 </script>
